@@ -10,6 +10,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    permissions:
+      contents: read
+      actions: read
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -20,7 +23,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python site/build.py
+      - name: Capture CI status for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&branch=main&event=push" --jq '.workflow_runs[0] | if . == null then "unknown" elif .status != "completed" then "pending" elif .conclusion == "success" then "success" else "failure" end' 2>/dev/null) || status=unknown
+          case "$status" in success|failure|pending|unknown) ;; *) status=unknown ;; esac
+          echo "COMMUNITY_CI_STATUS=$status" >> "$GITHUB_ENV"
+      - run: python -m unittest discover -s site -p 'test_*.py' -v
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist
