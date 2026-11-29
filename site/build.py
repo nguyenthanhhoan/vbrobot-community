@@ -61,6 +61,33 @@ def code(value):
     return '<div class="code"><button data-copy type="button">Copy</button><pre><code>'+E(value)+'</code></pre></div>'
 
 
+def feature_icon(index):
+    paths = [
+        "M4 9l12-6 12 6v14l-12 6-12-6z M4 9l12 6 12-6 M16 15v14",
+        "M5 26h22 M9 26v-7l9-7-5-7 M18 12l8 4",
+        "M16 3l11 5v9c0 6-11 12-11 12S5 23 5 17V8z M11 16l4 4 7-8",
+        "M10 3h12l7 7v12l-7 7H10l-7-7V10z M11 11h10v10H11z",
+        "M3 6h26v20H3z M8 12l5 4-5 4 M17 20h7",
+        "M8 5v22 M24 5v8l-16 8 M20 9l4 4 4-4",
+        "M3 4h11v11H3z M18 4h11v11H18z M3 19h11v10H3z M18 19h11v10H18z",
+    ]
+    return f'<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="{paths[index]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+
+
+def contribution(lang):
+    vi = lang == "vi"
+    steps = ["Fork","Plugin","PR","CI","Review","Merge","Website"]
+    diagram = '<svg class="architecture" viewBox="0 0 640 220" role="img" aria-label="Fork to website contribution workflow">'
+    for i, step in enumerate(steps):
+        x, y = 12 + (i % 4)*157, 20 + (i//4)*110
+        diagram += f'<rect x="{x}" y="{y}" width="130" height="55" rx="8" fill="none" stroke="currentColor"/><text x="{x+65}" y="{y+33}" text-anchor="middle" fill="currentColor">{step}</text>'
+        if i not in (3,6):
+            diagram += f'<path d="M{x+130} {y+27}h25l-6 -5m6 5l-6 5" fill="none" stroke="currentColor"/>'
+    diagram += '<path d="M548 75v30H77v25l-5-6m5 6l5-6" fill="none" stroke="currentColor"/></svg>'
+    checks = ["Manifest hợp lệ","Kiểm thử mã tin cậy","Quyền tối thiểu","Không chứa mã private","Không điều khiển phần cứng"] if vi else ["Valid manifest","Trusted code tested","Least privilege","No private code","No hardware control"]
+    return '<h1>'+("Đóng góp" if vi else "Contribute")+'</h1>'+diagram+'<h2>Checklist</h2><ul>'+''.join('<li><label><input type="checkbox"> '+E(c)+'</label></li>' for c in checks)+f'</ul><a href="{REPO}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>'
+
+
 def home(lang, items):
     vi = lang == "vi"
     d = json.loads((SITE / (lang+".json")).read_text(encoding="utf-8"))
@@ -68,7 +95,7 @@ def home(lang, items):
     parts = [f'<section class="hero"><img src="{BASE}logo.svg" width="80" height="80" alt="VBrobot"><p class="eyebrow">COMMUNITY SDK / 0.1.0</p><h1>{E(d["hero"])}</h1><p>{E(d["intro"])}</p><a class="cta" href="#quickstart">{E(d["start"])}</a> <a class="cta" href="{REPO}">GitHub</a><p class="badges"><a href="{REPO}/actions/workflows/ci.yml">CI status</a> · v0.1.0 · Apache-2.0 · Python 3.10+</p></section>']
     parts.append('<section id="overview"><h2>'+tr("Giới thiệu","Overview")+'</h2><p>'+tr("Nền tảng hướng tới học tập, phát triển và thử nghiệm robot cho sinh viên, nhà phát triển và doanh nghiệp.","A platform for robotics learning, development and experimentation for students, developers and businesses.")+'</p><svg class="architecture" viewBox="0 0 640 160" role="img" aria-label="Private core separate from public SDK, plugins and SIL"><g fill="none" stroke="currentColor"><rect x="10" y="20" width="180" height="50" rx="8"/><path d="M205 10v140" stroke-dasharray="5 5"/><rect x="220" y="20" width="200" height="50" rx="8"/><rect x="440" y="20" width="190" height="50" rx="8"/><path d="M420 45h20M535 70v35"/><rect x="440" y="105" width="190" height="45" rx="8"/></g><g fill="currentColor" text-anchor="middle" font-size="15"><text x="100" y="50">Private core</text><text x="320" y="50">Community SDK</text><text x="535" y="50">Plugin</text><text x="535" y="133">Sandbox SIL</text></g></svg><strong>Simulation only</strong></section>')
     features = [("Sandbox SIL","SIL sandbox"),("Robot đa cấu hình","Robot profiles"),("Quyền mặc định từ chối","Deny-by-default capabilities"),("STOP một chiều","Latched STOP"),("CLI","CLI"),("CI tự kiểm thử","Automated CI"),("Danh mục plugin","Plugin catalog")]
-    parts.append('<section id="features"><h2>'+E(d["features"]["title"])+'</h2><div class="grid">'+''.join('<article><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="6" fill="none" stroke="currentColor"/><path d="m9 16 5 5 9-11" fill="none" stroke="currentColor" stroke-width="2"/></svg><h3>'+tr(a,b)+'</h3></article>' for a,b in features)+'</div></section>')
+    parts.append('<section id="features"><h2>'+E(d["features"]["title"])+'</h2><div class="grid">'+''.join('<article>'+feature_icon(i)+'<h3>'+tr(a,b)+'</h3></article>' for i,(a,b) in enumerate(features))+'</div></section>')
     parts.append('<section id="quickstart"><h2>'+E(d["quickstart"]["title"])+'</h2><p>'+E(d["quickstart"]["body"])+'</p><div role="group" aria-label="Operating system">'+''.join(f'<button data-os="{os}" aria-pressed="{str(i==0).lower()}">{os}</button>' for i,os in enumerate(("macOS","Linux","Windows")))+'</div>')
     for i,os in enumerate(("macOS","Linux","Windows")):
         py = "py" if os=="Windows" else "python3"
@@ -80,7 +107,7 @@ def home(lang, items):
         parts.append(f'<article data-plugin="{E(",".join(item["capabilities"]),quote=True)}"><h3>{E(item["name"])}</h3><p>{E(item["description"])}</p><p>{E(item["version"])} · {E(item["author"])}</p><p>'+''.join(f'<span class="badge">{E(c)}</span> ' for c in item["capabilities"])+f'</p><a href="{REPO}/tree/main/plugins/{quote(item["name"],safe="")}">Source</a></article>')
     parts.append('</div></section><section><h2>'+tr("Demo minh họa","Illustrative demo")+'</h2><p>'+tr("Mô hình JavaScript độc lập, không phải SDK thật. STOP không thể đảo ngược trong phiên.","Independent JavaScript illustration, not the SDK. STOP cannot be reversed during this session.")+'</p><canvas id="robot" width="640" height="300" aria-label="Six-link robot illustration">Robot illustration</canvas><p><button id="start-demo">Start</button> <button id="stop-demo">STOP</button> <span id="demo-status" role="status">READY</span></p></section>')
     parts.append(f'<section id="api"><h2>{E(d["api"])}</h2><a href="{BASE}{lang}/api/">API documentation</a></section>')
-    parts.append('<section id="contribute"><h2>'+E(d["contribute"]["title"])+'</h2><p>'+E(d["contribute"]["body"])+'</p><ol class="process">'+''.join('<li>'+x+'</li>' for x in ["Fork","Plugin","PR","CI","Review","Merge","Website"])+'</ol><p>'+tr("Checklist: manifest, kiểm thử, quyền tối thiểu, không chứa mã private.","Checklist: manifest, tests, least privilege, no private code.")+f'</p><a href="{REPO}/blob/main/CONTRIBUTING.md">CONTRIBUTING</a></section>')
+    parts.append('<section id="contribute"><h2>'+E(d["contribute"]["title"])+'</h2><p>'+E(d["contribute"]["body"])+'</p><ol class="process">'+''.join('<li>'+x+'</li>' for x in ["Fork","Plugin","PR","CI","Review","Merge","Website"])+'</ol><p>'+tr("Checklist: manifest, kiểm thử, quyền tối thiểu, không chứa mã private.","Checklist: manifest, tests, least privilege, no private code.")+f'</p><a href="{BASE}{lang}/contribute/">{tr("Hướng dẫn chi tiết","Detailed guide")}</a></section>')
     parts.append(f'<section id="community"><h2>{E(d["community"]["title"])}</h2><p>{E(d["community"]["body"])}</p><a href="{REPO}/issues">Issues</a> · <a href="{REPO}/discussions">Discussions</a></section>')
     return "".join(parts)
 
@@ -99,6 +126,8 @@ def build():
         target = OUT / lang
         (target / "api").mkdir(parents=True)
         (target / "index.html").write_text(page(lang,home(lang,items)),encoding="utf-8")
+        (target / "contribute").mkdir()
+        (target / "contribute" / "index.html").write_text(page(lang,contribution(lang)),encoding="utf-8")
         docs = api_docs()
         import re
         names = re.findall(r"<h3>(.*?)</h3>",docs)
