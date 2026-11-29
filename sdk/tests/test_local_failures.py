@@ -1,5 +1,6 @@
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from vbrobot_community.local_runner import run_local
@@ -24,6 +25,7 @@ class LocalFailureTests(unittest.TestCase):
             self.assertTrue(report["stopped"])
             self.assertFalse(report["physical_release_allowed"])
             self.assertEqual(report["ticks"], 0)
+            return report
 
     def test_crash(self):
         self.check_failure("raise RuntimeError('fixture')", [])
@@ -33,3 +35,9 @@ class LocalFailureTests(unittest.TestCase):
 
     def test_excessive_motion(self):
         self.check_failure("context.plan_motion([1000] * 6)", ["plan_motion"])
+
+    def test_timeout(self):
+        start = time.monotonic()
+        report = self.check_failure('while True: pass', [])
+        self.assertIn('timeout', ' '.join(report['violations']).lower())
+        self.assertLess(time.monotonic() - start, 20)
