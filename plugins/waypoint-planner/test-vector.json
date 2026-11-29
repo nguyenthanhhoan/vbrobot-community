@@ -1,0 +1,15 @@
+{
+  "positions": [
+    0,
+    0
+  ],
+  "targets": [
+    3,
+    -3
+  ],
+  "max_velocity": 1,
+  "expected": [
+    1,
+    -1
+  ]
+}
