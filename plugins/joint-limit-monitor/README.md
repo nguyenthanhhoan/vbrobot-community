@@ -2,4 +2,10 @@
 
 Report proximity to synthetic joint limits.
 
-Simulation only. The evaluate helper illustrates the proposed behavior; on_tick is intentionally inactive. test-vector.json documents an expected example, not an executed test result. Use the SDK validate and test commands for static validation and host simulation checks. Do not import or execute contributed code while the isolation gate is closed.
+Simulation only. To exercise this example after reviewing its source:
+
+```sh
+vbrobot-community test plugins/joint-limit-monitor --trust-local --ticks 10 --seed 42
+```
+
+Trusted code runs with your user permissions; not an OS security boundary. Default execution remains denied. test-vector.json documents an expected example, not an executed assertion.
