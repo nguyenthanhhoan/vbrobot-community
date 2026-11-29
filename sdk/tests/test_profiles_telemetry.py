@@ -7,7 +7,7 @@ from vbrobot_community.telemetry import SimulationClock, Telemetry
 
 class ProfileTests(unittest.TestCase):
     def test_profiles(self):
-        for name, count in (("industrial-6", 6), ("mobile", 2), ("quadruped", 12)):
+        for name, count in (("industrial-6", 6), ("mobile", 2), ("quadruped", 12), ("linear-3", 3), ("humanoid", 11)):
             with self.subTest(name=name):
                 profile = get_profile(name)
                 self.assertEqual(len(profile.joints), count)
@@ -78,3 +78,19 @@ class TelemetryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WebsiteProfileTests(unittest.TestCase):
+    def test_site_profiles_match_sdk(self):
+        import json
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[2] / "site" / "profiles.json"
+        if not path.is_file():
+            self.skipTest("website sources not present")
+        site = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual([p["name"] for p in site], list(PROFILES))
+        for entry in site:
+            with self.subTest(profile=entry["name"]):
+                expected = [[j.name, j.minimum, j.maximum, j.max_velocity]
+                            for j in PROFILES[entry["name"]].joints]
+                self.assertEqual(entry["joints"], expected)

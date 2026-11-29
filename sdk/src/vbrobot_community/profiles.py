@@ -54,6 +54,10 @@ class RobotProfile:
 PROFILES = MappingProxyType({
     "industrial-6": RobotProfile("industrial-6", tuple(
         JointLimit(f"joint_{i}", -3.0, 3.0, 1.0) for i in range(1, 7))),
+    "linear-3": RobotProfile("linear-3", (
+        JointLimit("x_axis", -1.0, 1.0, 0.5),
+        JointLimit("y_axis", -1.0, 1.0, 0.5),
+        JointLimit("z_axis", -0.5, 0.5, 0.25))),
     "mobile": RobotProfile("mobile", tuple(
         JointLimit(f"{side}_wheel", -100.0, 100.0, 2.0)
         for side in ("left", "right"))),
@@ -61,6 +65,14 @@ PROFILES = MappingProxyType({
         JointLimit(f"{leg}_{axis}", -1.5, 1.5, 0.8)
         for leg in ("fl", "fr", "rl", "rr")
         for axis in ("hip", "thigh", "knee"))),
+    "humanoid": RobotProfile("humanoid", (
+        JointLimit("neck", -1.0, 1.0, 1.0),
+        *(JointLimit(f"{side}_{part}", low, high, speed)
+          for side in ("left", "right")
+          for part, low, high, speed in (
+              ("shoulder", -2.0, 2.0, 1.2), ("elbow", 0.0, 2.4, 1.2),
+              ("hip", -1.2, 1.2, 1.0), ("knee", 0.0, 2.2, 1.0),
+              ("ankle", -0.6, 0.6, 0.8))))),
 })
 
 

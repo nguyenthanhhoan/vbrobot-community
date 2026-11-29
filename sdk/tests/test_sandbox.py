@@ -19,7 +19,7 @@ class SandboxTests(unittest.TestCase):
             sim.telemetry(MOVE)
 
     def test_initial_profiles(self):
-        for name, count in (("mobile", 2), ("industrial-6", 6), ("quadruped", 12)):
+        for name, count in (("mobile", 2), ("industrial-6", 6), ("quadruped", 12), ("linear-3", 3), ("humanoid", 11)):
             sim = Sandbox(name)
             state = sim.telemetry(READ)
             self.assertEqual(state.positions, (0,) * count)

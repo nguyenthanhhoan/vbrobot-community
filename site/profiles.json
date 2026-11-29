@@ -1,0 +1,62 @@
+[
+  {
+    "name": "industrial-6",
+    "title": {"vi": "Cánh tay công nghiệp 6 trục", "en": "Industrial 6-axis arm"},
+    "summary": {"vi": "Cánh tay khớp xoay 6 bậc tự do cho gắp–đặt, hàn, lắp ráp.", "en": "Six-DOF articulated arm for pick-and-place, welding and assembly."},
+    "unit": "rad",
+    "joints": [
+      ["joint_1", -3.0, 3.0, 1.0],
+      ["joint_2", -3.0, 3.0, 1.0],
+      ["joint_3", -3.0, 3.0, 1.0],
+      ["joint_4", -3.0, 3.0, 1.0],
+      ["joint_5", -3.0, 3.0, 1.0],
+      ["joint_6", -3.0, 3.0, 1.0]
+    ]
+  },
+  {
+    "name": "linear-3",
+    "title": {"vi": "Robot tuyến tính 3 trục (gantry)", "en": "Linear 3-axis gantry"},
+    "summary": {"vi": "Hệ trục X–Y–Z Descartes cho CNC, in 3D, sắp xếp kho.", "en": "Cartesian X–Y–Z axes for CNC, 3D printing and storage."},
+    "unit": "m",
+    "joints": [
+      ["x_axis", -1.0, 1.0, 0.5],
+      ["y_axis", -1.0, 1.0, 0.5],
+      ["z_axis", -0.5, 0.5, 0.25]
+    ]
+  },
+  {
+    "name": "mobile",
+    "title": {"vi": "Robot di động vi sai", "en": "Differential-drive mobile robot"},
+    "summary": {"vi": "Hai bánh chủ động cho AMR/AGV; vị trí khớp là góc quay bánh.", "en": "Two driven wheels for AMR/AGV; joint positions are wheel angles."},
+    "unit": "rad",
+    "joints": [
+      ["left_wheel", -100.0, 100.0, 2.0],
+      ["right_wheel", -100.0, 100.0, 2.0]
+    ]
+  },
+  {
+    "name": "quadruped",
+    "title": {"vi": "Robot bốn chân", "en": "Quadruped robot"},
+    "summary": {"vi": "4 chân × 3 khớp (hông, đùi, gối) với dáng đi trot.", "en": "4 legs × 3 joints (hip, thigh, knee) with a trot gait."},
+    "unit": "rad",
+    "joints": [
+      ["fl_hip", -1.5, 1.5, 0.8], ["fl_thigh", -1.5, 1.5, 0.8], ["fl_knee", -1.5, 1.5, 0.8],
+      ["fr_hip", -1.5, 1.5, 0.8], ["fr_thigh", -1.5, 1.5, 0.8], ["fr_knee", -1.5, 1.5, 0.8],
+      ["rl_hip", -1.5, 1.5, 0.8], ["rl_thigh", -1.5, 1.5, 0.8], ["rl_knee", -1.5, 1.5, 0.8],
+      ["rr_hip", -1.5, 1.5, 0.8], ["rr_thigh", -1.5, 1.5, 0.8], ["rr_knee", -1.5, 1.5, 0.8]
+    ]
+  },
+  {
+    "name": "humanoid",
+    "title": {"vi": "Robot hình người", "en": "Humanoid robot"},
+    "summary": {"vi": "11 khớp: cổ, vai, khuỷu, hông, gối, cổ chân hai bên.", "en": "11 joints: neck plus shoulders, elbows, hips, knees and ankles."},
+    "unit": "rad",
+    "joints": [
+      ["neck", -1.0, 1.0, 1.0],
+      ["left_shoulder", -2.0, 2.0, 1.2], ["left_elbow", 0.0, 2.4, 1.2],
+      ["left_hip", -1.2, 1.2, 1.0], ["left_knee", 0.0, 2.2, 1.0], ["left_ankle", -0.6, 0.6, 0.8],
+      ["right_shoulder", -2.0, 2.0, 1.2], ["right_elbow", 0.0, 2.4, 1.2],
+      ["right_hip", -1.2, 1.2, 1.0], ["right_knee", 0.0, 2.2, 1.0], ["right_ankle", -0.6, 0.6, 0.8]
+    ]
+  }
+]
