@@ -1,0 +1,11 @@
+{
+  "name": "joint-limit-monitor",
+  "version": "0.1.0",
+  "author": "VBrobot Community",
+  "description": "Report proximity to synthetic joint limits.",
+  "capabilities": [
+    "read_telemetry"
+  ],
+  "sdk_version": "0.1.0",
+  "license": "Apache-2.0"
+}
