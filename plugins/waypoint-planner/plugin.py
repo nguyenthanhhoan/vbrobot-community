@@ -1,4 +1,4 @@
-"""Illustrative pure helper; lifecycle intentionally inactive while execution is disabled."""
+"""Illustrative pure helper; trusted local lifecycle example."""
 from vbrobot_community.plugin import Plugin
 
 
@@ -9,4 +9,5 @@ def evaluate(positions, targets, max_velocity):
 
 class Example(Plugin):
     def on_tick(self, context):
-        pass
+        state = context.telemetry()
+        context.plan_motion(evaluate(state['positions'], [0.1] * len(state['positions']), 0.1))
