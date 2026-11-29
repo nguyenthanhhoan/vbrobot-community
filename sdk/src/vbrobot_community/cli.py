@@ -1,6 +1,8 @@
 """Community SDK command line interface."""
 import argparse
 import json
+import sys
+from .local_runner import run_local
 from pathlib import Path
 from .plugin import Manifest
 from .testing import validate_plugin, test_simulation
@@ -17,7 +19,10 @@ def main(argv=None):
     for name in ("validate", "run", "test"):
         command = commands.add_parser(name)
         command.add_argument("directory", type=Path)
-        if name == "test":
+        if name in ("run", "test"):
+            command.add_argument("--trust-local", action="store_true")
+            command.add_argument("--ticks", type=int, default=10)
+            command.add_argument("--seed", type=int, default=0)
             command.add_argument("--profile", choices=tuple(PROFILES), default="industrial-6")
     args = parser.parse_args(argv)
     try:
@@ -32,6 +37,11 @@ def main(argv=None):
             (target / "plugin.py").write_text(
                 "from vbrobot_community.plugin import Plugin\n\nclass Example(Plugin):\n    def on_tick(self, context):\n        pass\n", encoding="utf-8")
             print("Created:", target)
+        elif args.command in ("run", "test") and args.trust_local:
+            print("WARNING: plugin runs with your user permissions; trusted code only; not a security boundary.", file=sys.stderr)
+            report = run_local(args.directory, args.profile, args.ticks, args.seed)
+            print(json.dumps(report, allow_nan=False))
+            return 1 if report["violations"] else 0
         elif args.command == "run":
             run_plugin(args.directory)
         else:
