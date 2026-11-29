@@ -1,0 +1,12 @@
+{
+  "name": "telemetry-dashboard-panel",
+  "version": "0.1.0",
+  "author": "VBrobot Community",
+  "description": "Format simulation telemetry for a future dashboard.",
+  "capabilities": [
+    "read_telemetry",
+    "ui_panel"
+  ],
+  "sdk_version": "0.1.0",
+  "license": "Apache-2.0"
+}
