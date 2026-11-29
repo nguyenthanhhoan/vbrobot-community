@@ -1,5 +1,9 @@
 # VBrobot Community
 
+[![Community CI](https://github.com/nguyenthanhhoan/vbrobot-community/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenthanhhoan/vbrobot-community/actions/workflows/ci.yml) [![Community Pages](https://github.com/nguyenthanhhoan/vbrobot-community/actions/workflows/pages.yml/badge.svg)](https://github.com/nguyenthanhhoan/vbrobot-community/actions/workflows/pages.yml)
+
+**Website / Trang chủ:** https://nguyenthanhhoan.github.io/vbrobot-community/
+
 Public, clean-room robotics SDK and SIL simulation. / SDK cộng đồng và mô phỏng robot SIL.
 
 ## Quick start / Bắt đầu
