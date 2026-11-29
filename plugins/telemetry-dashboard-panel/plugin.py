@@ -1,4 +1,4 @@
-"""Illustrative pure helper; lifecycle intentionally inactive while execution is disabled."""
+"""Illustrative pure helper; trusted local lifecycle example."""
 from vbrobot_community.plugin import Plugin
 
 
@@ -8,4 +8,5 @@ def evaluate(tick, stopped):
 
 class Example(Plugin):
     def on_tick(self, context):
-        pass
+        state = context.telemetry()
+        context.ui_panel(evaluate(state['tick'], state['stopped']))
