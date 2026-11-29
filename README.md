@@ -19,6 +19,20 @@ Python 3.10+. Only use --trust-local for code you trust. It runs with your user 
 
 Chỉ dùng --trust-local với mã tin cậy. Plugin chạy với quyền người dùng; đây không phải ranh giới bảo mật. Mặc định từ chối thực thi. Không hỗ trợ điều khiển robot vật lý.
 
+## VBrobot core runtime (compiled) / Lõi VBrobot (biên dịch)
+
+The VBrobot core ships separately as compiled binary wheels (`vbrobot-core`, import `vbrobot`) — no source code. Currently Linux x86_64, Python 3.10–3.12; macOS, Windows and Linux aarch64 will follow.
+
+Lõi VBrobot được phát hành riêng dưới dạng wheel nhị phân đã biên dịch (không kèm mã nguồn). Hiện có Linux x86_64, Python 3.10–3.12.
+
+```sh
+python3 -m pip install vbrobot-core==1.0.0 \
+  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.0.0
+python3 -c "import vbrobot; print(vbrobot.__version__)"
+```
+
+Release & checksums: [core-v1.0.0](https://github.com/nguyenthanhhoan/vbrobot-community/releases/tag/core-v1.0.0). The core is licensed under the **VBrobot Core Binary License 1.0** (VBGroup; free to use, redistribute unmodified, no reverse engineering) — see the release asset `LICENSE-vbrobot-core.txt`. Simulation only.
+
 [Website](https://nguyenthanhhoan.github.io/vbrobot-community/) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-License: Apache-2.0 (public repository only).
+License: Apache-2.0 for this repository's source (SDK, plugins, website). The compiled `vbrobot-core` release assets are under the VBrobot Core Binary License 1.0.
