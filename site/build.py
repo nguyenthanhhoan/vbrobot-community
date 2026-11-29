@@ -1,16 +1,41 @@
-"""Build public documentation without importing plugin or SDK code."""
+"""Build the public static website without importing plugin or SDK code."""
 import ast
 import html
 import json
+import os
+import re
 import shutil
 from pathlib import Path
+from urllib.parse import quote
+
+from content import GUIDES, INSTALL, REPO, UI
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 OUT = SITE / "dist"
-REPO = "https://github.com/nguyenthanhhoan/vbrobot-community"
 BASE = "/vbrobot-community/"
+LANGS = ("vi", "en")
 E = html.escape
+ASSETS = ("style.css", "logo.svg", "app.js", "sim.js")
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
+       "media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
+PAGES = {"home": "", "simulator": "simulator/", "docs": "docs/", "api": "api/", "contribute": "contribute/"}
+NL = "\n"
+
+
+# ------------------------------------------------------------------ inputs
+def read_text(relative, limit=262144):
+    path = ROOT / relative
+    current = path
+    while current != ROOT:
+        if current.is_symlink():
+            raise ValueError("Symlink forbidden")
+        current = current.parent
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("Source too large")
+    return raw.decode("utf-8")
 
 
 def catalog():
@@ -29,98 +54,398 @@ def catalog():
     return items
 
 
-def api_docs():
-    parts = []
+def profiles():
+    data = json.loads(read_text("site/profiles.json"))
+    for item in data:
+        if set(item) != {"name", "title", "summary", "unit", "joints"}:
+            raise ValueError("Invalid profile entry")
+        for name, low, high, speed in item["joints"]:
+            if not (isinstance(name, str) and low <= 0 <= high and low < high and speed > 0):
+                raise ValueError("Invalid joint entry")
+    return data
+
+
+def signature(fn):
+    args = [a.arg for a in fn.args.posonlyargs + fn.args.args if a.arg not in ("self", "cls")]
+    if fn.args.vararg:
+        args.append("*" + fn.args.vararg.arg)
+    elif fn.args.kwonlyargs:
+        args.append("*")
+    args += [a.arg for a in fn.args.kwonlyargs]
+    return "(" + ", ".join(args) + ")"
+
+
+def api_sections():
+    modules = []
+    wanted = {"plugin", "capabilities", "profiles", "sandbox", "telemetry", "testing", "local_runner"}
     for path in sorted((ROOT / "sdk/src/vbrobot_community").glob("*.py")):
-        if path.stem not in {"plugin", "capabilities", "sandbox", "telemetry", "testing", "local_runner"}:
+        if path.stem not in wanted:
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        parts.append("<h3>" + E(path.stem) + "</h3><p>" + E(ast.get_docstring(tree) or "") + "</p>")
+        members = []
         for node in tree.body:
             if isinstance(node, (ast.ClassDef, ast.FunctionDef)) and not node.name.startswith("_"):
-                parts.append("<h4>" + E(node.name) + "</h4><p>" + E(ast.get_docstring(node) or "") + "</p>")
+                methods = []
                 if isinstance(node, ast.ClassDef):
-                    for method in node.body:
-                        if isinstance(method, ast.FunctionDef) and not method.name.startswith("_"):
-                            parts.append("<p><code>" + E(method.name) + "</code> — " + E(ast.get_docstring(method) or "") + "</p>")
+                    for m in node.body:
+                        if isinstance(m, ast.FunctionDef) and not m.name.startswith("_"):
+                            methods.append((m.name, signature(m), ast.get_docstring(m) or ""))
+                sig = signature(node) if isinstance(node, ast.FunctionDef) else ""
+                kind = "class" if isinstance(node, ast.ClassDef) else "def"
+                members.append((node.name, kind, sig, ast.get_docstring(node) or "", methods))
+        modules.append((path.stem, ast.get_docstring(tree) or "", members))
+    return modules
+
+
+# ------------------------------------------------------------------ helpers
+def inline(text):
+    out = E(text)
+    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", out)
+    return re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', out)
+
+
+TOKEN = re.compile(r"""(?P<c>\#[^\n]*)|(?P<s>"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(?P<n>\b\d+(?:\.\d+)?\b)|(?P<w>[A-Za-z_][A-Za-z0-9_-]*)""")
+KEYWORDS = {
+    "python": {"from", "import", "class", "def", "return", "for", "in", "if", "else", "try", "except", "as",
+               "with", "not", "and", "or", "True", "False", "None", "self", "lambda", "print"},
+    "bash": {"for", "do", "done", "in", "echo", "cd", "git", "python3", "py", "gh", "source", "vbrobot-community"},
+    "json": {"true", "false", "null"},
+}
+
+
+def highlight(value, lang):
+    words = KEYWORDS.get(lang, set())
+    parts, last = [], 0
+    for m in TOKEN.finditer(value):
+        parts.append(E(value[last:m.start()]))
+        kind, text = m.lastgroup, m.group()
+        if kind == "c" and lang in ("python", "bash", "toml", "text"):
+            parts.append(f'<span class="t-c">{E(text)}</span>')
+        elif kind == "s" and lang != "text":
+            cls = "t-k" if lang == "json" and value[m.end():m.end() + 1] == ":" else "t-s"
+            parts.append(f'<span class="{cls}">{E(text)}</span>')
+        elif kind == "n" and lang != "text":
+            parts.append(f'<span class="t-n">{E(text)}</span>')
+        elif kind == "w" and text in words:
+            parts.append(f'<span class="t-w">{E(text)}</span>')
+        else:
+            parts.append(E(text))
+        last = m.end()
+    parts.append(E(value[last:]))
     return "".join(parts)
 
 
-def page(lang, content, title="VBrobot Community", root=False):
-    vi = lang == "vi"
-    labels = ["Giới thiệu","Tính năng","Bắt đầu","Plugin","Tài liệu API","Đóng góp","Cộng đồng"] if vi else ["Overview","Features","Quick start","Plugins","API docs","Contribute","Community"]
-    links = ["#overview","#features","#quickstart","#plugins","api/","contribute/","#community"]
-    nav = "".join(f'<a href="{BASE}{lang}/{link}">{label}</a>' for label,link in zip(labels,links))
-    footer = " · ".join(f'<a href="{REPO}/blob/main/{file}">{label}</a>' for file,label in [("LICENSE","Apache-2.0"),("SECURITY.md","Security"),("CODE_OF_CONDUCT.md","Code of Conduct")])
-    return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(title)}</title><meta name="description" content="VBrobot Community — public robotics SDK and SIL simulation"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="Simulation-only community robotics SDK"><link rel="icon" href="{BASE}logo.svg"><link rel="stylesheet" href="{BASE}style.css"><script defer src="{BASE}app.js"></script></head>
-<body data-root="{'yes' if root else 'no'}"><a class="skip" href="#main">Skip to content</a><header><a href="{BASE}"><img src="{BASE}logo.svg" width="36" height="36" alt=""> VBrobot Community</a><nav aria-label="Navigation">{nav}</nav><div><a data-lang="vi" href="{BASE}vi/">VI</a> · <a data-lang="en" href="{BASE}en/">EN</a></div></header><main id="main">{content}</main><footer>{footer} · <a href="{REPO}">GitHub</a></footer></body></html>"""
+def code(value, lang="bash", title=None, t=None, code_id=None):
+    t = t or UI["en"]
+    ident = f' id="{code_id}"' if code_id else ""
+    return (f'<figure class="code"><figcaption><span>{E(title or lang)}</span><button type="button" class="copy" data-copy '
+            f'data-done="{E(t["copied"])}">{E(t["copy"])}</button></figcaption>'
+            f'<pre><code data-lang="{E(lang)}"{ident}>{highlight(value, lang)}</code></pre></figure>')
+
+
+def tr(value, lang):
+    return value[lang] if isinstance(value, dict) else value
+
+
+ICONS = {
+    "box": "M4 9l12-6 12 6v14l-12 6-12-6z M4 9l12 6 12-6 M16 15v14",
+    "shield": "M16 3l11 5v9c0 6-11 12-11 12S5 23 5 17V8z M11 16l4 4 7-8",
+    "gauge": "M5 22a11 11 0 1 1 22 0 M16 22l6-8 M3 26h26",
+    "stop": "M10 3h12l7 7v12l-7 7H10l-7-7V10z M11 11h10v10H11z",
+    "term": "M3 6h26v20H3z M8 12l5 4-5 4 M17 20h7",
+    "ci": "M8 5v22 M24 5v8l-16 8 M20 9l4 4 4-4",
+    "lock": "M8 14h16v14H8z M11 14v-4a5 5 0 0 1 10 0v4 M16 19v4",
+    "code": "M11 9l-7 7 7 7 M21 9l7 7-7 7 M18 5l-4 22",
+    "users": "M11 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z M2 28c0-5 4-8 9-8s9 3 9 8 M22 5a5 5 0 0 1 0 10 M24 20c4 1 6 4 6 8",
+}
+GITHUB = ('<svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8.6-.2 1.3-.3 2-.3s1.4.1 2 .3c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4C13.7 14.5 16 11.5 16 8c0-4.4-3.6-8-8-8z"/></svg>')
+
+
+def icon(name, size=28):
+    return (f'<svg class="icon" width="{size}" height="{size}" viewBox="0 0 32 32" aria-hidden="true"><path d="{ICONS[name]}" '
+            'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
 def ci_badge():
-    import os
     status = os.environ.get("COMMUNITY_CI_STATUS", "unknown")
     if status not in ("success", "failure", "pending", "unknown"):
         status = "unknown"
-    return f'<span class="badge" data-ci="{status}">CI: {status} (build snapshot)</span>'
+    return f'<a class="chip" data-ci="{status}" href="{REPO}/actions/workflows/ci.yml"><span class="dot"></span>CI: {status}</a>'
 
 
-def code(value):
-    return '<div class="code"><button data-copy type="button">Copy</button><pre><code>'+E(value)+'</code></pre></div>'
+def url(lang, page, fragment=""):
+    return f"{BASE}{lang}/{PAGES[page]}" + (f"#{fragment}" if fragment else "")
 
 
-def feature_icon(index):
-    paths = [
-        "M4 9l12-6 12 6v14l-12 6-12-6z M4 9l12 6 12-6 M16 15v14",
-        "M5 26h22 M9 26v-7l9-7-5-7 M18 12l8 4",
-        "M16 3l11 5v9c0 6-11 12-11 12S5 23 5 17V8z M11 16l4 4 7-8",
-        "M10 3h12l7 7v12l-7 7H10l-7-7V10z M11 11h10v10H11z",
-        "M3 6h26v20H3z M8 12l5 4-5 4 M17 20h7",
-        "M8 5v22 M24 5v8l-16 8 M20 9l4 4 4-4",
-        "M3 4h11v11H3z M18 4h11v11H18z M3 19h11v10H3z M18 19h11v10H18z",
-    ]
-    return f'<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="{paths[index]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+def flow(t):
+    return '<ol class="flow">' + "".join(
+        f'<li><span class="num">{i + 1}</span><h3>{E(a)}</h3><p>{E(b)}</p></li>' for i, (a, b) in enumerate(t["workflow"])) + "</ol>"
 
 
-def contribution(lang):
-    vi = lang == "vi"
-    steps = ["Fork","Plugin","PR","CI","Review","Merge","Website"]
-    diagram = '<svg class="architecture" viewBox="0 0 640 220" role="img" aria-label="Fork to website contribution workflow">'
-    for i, step in enumerate(steps):
-        x, y = 12 + (i % 4)*157, 20 + (i//4)*110
-        diagram += f'<rect x="{x}" y="{y}" width="130" height="55" rx="8" fill="none" stroke="currentColor"/><text x="{x+65}" y="{y+33}" text-anchor="middle" fill="currentColor">{step}</text>'
-        if i not in (3,6):
-            diagram += f'<path d="M{x+130} {y+27}h25l-6 -5m6 5l-6 5" fill="none" stroke="currentColor"/>'
-    diagram += '<path d="M548 75v30H77v25l-5-6m5 6l5-6" fill="none" stroke="currentColor"/></svg>'
-    checks = ["Manifest hợp lệ","Kiểm thử mã tin cậy","Quyền tối thiểu","Không chứa mã private","Không điều khiển phần cứng"] if vi else ["Valid manifest","Trusted code tested","Least privilege","No private code","No hardware control"]
-    return '<h1>'+("Đóng góp" if vi else "Contribute")+'</h1>'+diagram+'<h2>Checklist</h2><ul>'+''.join('<li><label><input type="checkbox"> '+E(c)+'</label></li>' for c in checks)+f'</ul><a href="{REPO}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>'
+def tabs_block(entries, lang, key):
+    buttons, panels = [], []
+    for i, (label, value) in enumerate(entries):
+        tid = f"{key}-{i}"
+        selected = "true" if i == 0 else "false"
+        buttons.append(f'<button type="button" role="tab" id="tab-{tid}" aria-controls="panel-{tid}" aria-selected="{selected}" '
+                       f'tabindex="{0 if i == 0 else -1}">{E(tr(label, lang))}</button>')
+        hidden = "" if i == 0 else " hidden"
+        panels.append(f'<div role="tabpanel" id="panel-{tid}" aria-labelledby="tab-{tid}"{hidden}>{code(value, "bash", "terminal", UI[lang])}</div>')
+    return f'<div class="tabs" data-tabs><div role="tablist">{"".join(buttons)}</div>{"".join(panels)}</div>'
 
 
-def home(lang, items):
-    vi = lang == "vi"
-    d = json.loads((SITE / (lang+".json")).read_text(encoding="utf-8"))
-    def tr(a,b): return a if vi else b
-    parts = [f'<section class="hero"><img src="{BASE}logo.svg" width="80" height="80" alt="VBrobot"><p class="eyebrow">COMMUNITY SDK / 0.1.0</p><h1>{E(d["hero"])}</h1><p>{E(d["intro"])}</p><a class="cta" href="#quickstart">{E(d["start"])}</a> <a class="cta" href="{REPO}">GitHub</a><p class="badges"><a href="{REPO}/actions/workflows/ci.yml">{ci_badge()}</a> · v0.1.0 · Apache-2.0 · Python 3.10+</p></section>']
-    parts.append('<section id="overview"><h2>'+tr("Giới thiệu","Overview")+'</h2><p>'+tr("Nền tảng hướng tới học tập, phát triển và thử nghiệm robot cho sinh viên, nhà phát triển và doanh nghiệp.","A platform for robotics learning, development and experimentation for students, developers and businesses.")+'</p><svg class="architecture" viewBox="0 0 640 160" role="img" aria-label="Private core separate from public SDK, plugins and SIL"><g fill="none" stroke="currentColor"><rect x="10" y="20" width="180" height="50" rx="8"/><path d="M205 10v140" stroke-dasharray="5 5"/><rect x="220" y="20" width="200" height="50" rx="8"/><rect x="440" y="20" width="190" height="50" rx="8"/><path d="M420 45h20M535 70v35"/><rect x="440" y="105" width="190" height="45" rx="8"/></g><g fill="currentColor" text-anchor="middle" font-size="15"><text x="100" y="50">Private core</text><text x="320" y="50">Community SDK</text><text x="535" y="50">Plugin</text><text x="535" y="133">Sandbox SIL</text></g></svg><strong>Simulation only</strong></section>')
-    features = [("Sandbox SIL","SIL sandbox"),("Robot đa cấu hình","Robot profiles"),("Quyền mặc định từ chối","Deny-by-default capabilities"),("STOP một chiều","Latched STOP"),("CLI","CLI"),("CI tự kiểm thử","Automated CI"),("Danh mục plugin","Plugin catalog")]
-    descriptions = d["feature_descriptions"]
-    if len(descriptions) != len(features):
-        raise ValueError("Expected one description per feature card")
-    parts.append('<section id="features"><h2>'+E(d["features"]["title"])+'</h2><div class="grid">'+''.join('<article>'+feature_icon(i)+'<h3>'+E(tr(a,b))+'</h3><p>'+E(descriptions[i])+'</p></article>' for i,(a,b) in enumerate(features))+'</div></section>')
-    parts.append('<section id="quickstart"><h2>'+E(d["quickstart"]["title"])+'</h2><p>'+E(d["quickstart"]["body"])+'</p><div role="group" aria-label="Operating system">'+''.join(f'<button data-os="{os}" aria-pressed="{str(i==0).lower()}">{os}</button>' for i,os in enumerate(("macOS","Linux","Windows")))+'</div>')
-    for i,os in enumerate(("macOS","Linux","Windows")):
-        py = "py" if os=="Windows" else "python3"
-        parts.append(f'<div data-platform="{os}"'+(' hidden' if i else '')+'>'+code(py+' -m pip install "git+'+REPO+'.git#subdirectory=sdk"')+'</div>')
-    parts.append(code("vbrobot-community new-plugin my-plugin\nvbrobot-community validate my-plugin\nvbrobot-community run my-plugin --trust-local --ticks 10 --seed 42")+ '<h3>'+tr("Plugin tối thiểu","Minimal plugin")+'</h3>'+code("from vbrobot_community.plugin import Plugin\n\nclass Example(Plugin):\n    def on_tick(self, context):\n        pass")+'<h3>'+tr("JSON minh họa","Illustrative JSON")+'</h3>'+code(json.dumps({"ticks":10,"violations":[],"stopped":True,"physical_release_allowed":False},indent=2))+'</section>')
-    parts.append('<section id="plugins"><h2>'+E(d["catalog"])+'</h2><p>'+E(d["catalog_note"])+'</p><label>'+tr("Tìm kiếm","Search")+' <input id="search" type="search"></label> <label>Capability <select id="capability"><option value="">All</option>'+''.join(f'<option>{E(c)}</option>' for c in sorted({c for item in items for c in item["capabilities"]}))+'</select></label><div class="grid">')
-    from urllib.parse import quote
+def page_head(kicker, title, body, extra=""):
+    return (f'<section class="page-head"><div class="wrap"><p class="kicker">{E(kicker)}</p><h1>{E(title)}</h1>'
+            f'<p class="lead">{E(body)}</p>{extra}</div></section>')
+
+
+# ------------------------------------------------------------------ layout
+def layout(lang, page, content, title, description, data=None, scripts=("app.js",)):
+    t = UI[lang]
+    other = "en" if lang == "vi" else "vi"
+    targets = [("simulator", ""), ("docs", ""), ("home", "plugins"), ("api", ""), ("contribute", "")]
+    nav = []
+    for label, (name, frag) in zip(t["nav"], targets):
+        current = ' aria-current="page"' if name == page and not frag else ""
+        nav.append(f'<a href="{url(lang, name, frag)}"{current}>{E(label)}</a>')
+    script_tags = "".join(f'<script defer src="{BASE}{s}"></script>' for s in scripts)
+    data_tag = ""
+    if data is not None:
+        payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+        data_tag = f'<script type="application/json" id="profiles-data">{payload}</script>'
+    known = page if page in PAGES else "home"
+    alternates = "".join(f'<link rel="alternate" hreflang="{l}" href="{url(l, known)}">' for l in LANGS) if page in PAGES else ""
+    foot_links = [(url(lang, "docs"), t["nav"][1]), (url(lang, "simulator"), t["nav"][0]), (url(lang, "api"), "API"),
+                  (url(lang, "contribute"), t["nav"][4]), (f"{REPO}/discussions", t["discussions"]), (f"{REPO}/issues", "Issues"),
+                  (f"{REPO}/blob/main/SECURITY.md", "Security"), (f"{REPO}/blob/main/CODE_OF_CONDUCT.md", "Code of Conduct"),
+                  (f"{REPO}/blob/main/LICENSE", "Apache-2.0")]
+    footer_nav = "".join(f'<a href="{h}">{E(l)}</a>' for h, l in foot_links)
+    brand = f'<img src="{BASE}logo.svg" width="32" height="32" alt=""><span>VBrobot <b>Community</b></span>'
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{E(title)}</title>
+<meta name="description" content="{E(description)}">
+<meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(description)}">
+<meta name="theme-color" content="#0b1b2e">
+{alternates}
+<link rel="icon" href="{BASE}logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{BASE}style.css">
+{script_tags}
+</head>
+<body data-page="{page}" data-root="no">
+<a class="skip" href="#main">{E(t['skip'])}</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{url(lang, 'home')}">{brand}</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">{E(t['menu'])}</button>
+    <nav id="site-nav" aria-label="{E(t['menu'])}">{''.join(nav)}</nav>
+    <div class="header-actions">
+      <a class="lang" data-lang="{other}" href="{url(other, known)}" hreflang="{other}">{other.upper()}</a>
+      <a class="gh" href="{REPO}" aria-label="GitHub">{GITHUB}</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+{content}
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div><a class="brand" href="{url(lang, 'home')}">{brand}</a>
+    <p>{E(t['footer_note'])}</p><p class="muted small">{E(t['safety'])}</p></div>
+    <nav aria-label="Footer">{footer_nav}</nav>
+  </div>
+</footer>
+{data_tag}
+</body>
+</html>
+"""
+
+
+# ------------------------------------------------------------------ pages
+def home(lang, items, profs):
+    t = UI[lang]
+    out = []
+    stats = "".join(f'<div><strong>{E(n)}</strong><span>{E(l)}</span></div>' for n, l in t["stats"])
+    out.append(f"""<section class="hero"><div class="wrap hero-grid">
+<div class="hero-copy"><p class="kicker">{E(t['hero_kicker'])}</p><h1>{E(t['hero_title'])}</h1><p class="lead">{E(t['hero_body'])}</p>
+<div class="actions"><a class="btn primary" href="#quickstart">{E(t['cta_start'])}</a><a class="btn" href="{url(lang, 'simulator')}">{E(t['cta_sim'])}</a></div>
+<p class="chips">{ci_badge()}<span class="chip">Python 3.10+</span><span class="chip">Apache-2.0</span><span class="chip">SIL only</span></p></div>
+<figure class="hero-visual"><div class="window"><div class="window-bar"><span></span><span></span><span></span><b id="hero-sim-label">{E(profs[0]['title'][lang])}</b></div>
+<canvas id="hero-sim" width="640" height="400" role="img" aria-label="{E(t['sim_title'])}"></canvas></div></figure>
+</div></section>
+<section class="stats"><div class="wrap stats-grid">{stats}</div></section>""")
+
+    cards = "".join(
+        f'<a class="profile-card" href="{url(lang, "simulator", "p-" + p["name"])}">'
+        f'<canvas data-mini="{E(p["name"])}" width="320" height="200" aria-hidden="true"></canvas>'
+        f'<div><h3>{E(p["title"][lang])}</h3><p>{E(p["summary"][lang])}</p>'
+        f'<p class="meta"><code>{E(p["name"])}</code> · {len(p["joints"])} joints</p></div></a>'
+        for p in profs)
+    out.append(f'<section id="profiles" class="band"><div class="wrap"><div class="section-head"><h2>{E(t["profiles_title"])}</h2>'
+               f'<p>{E(t["profiles_body"])}</p></div><div class="profile-grid">{cards}</div></div></section>')
+
+    layer_icons = ("lock", "code", "users")
+    layers = "".join(f'<li class="layer layer-{i}">{icon(layer_icons[i])}<div><h3>{E(a)}</h3><p class="tag">{E(b)}</p><p>{E(c)}</p></div></li>'
+                     for i, (a, b, c) in enumerate(t["layers"]))
+    out.append(f'<section id="overview"><div class="wrap split"><div class="section-head"><h2>{E(t["arch_title"])}</h2><p>{E(t["arch_body"])}</p>'
+               f'<a class="link-arrow" href="{url(lang, "docs", "architecture")}">{E(t["guide_cta"])} →</a></div>'
+               f'<ol class="layers">{layers}</ol></div></section>')
+
+    feature_icons = ("box", "shield", "gauge", "stop", "term", "ci")
+    features = "".join(f'<article class="feature">{icon(feature_icons[i])}<h3>{E(a)}</h3><p>{E(b)}</p></article>'
+                       for i, (a, b) in enumerate(t["features"]))
+    out.append(f'<section id="features" class="band"><div class="wrap"><div class="section-head"><h2>{E(t["features_title"])}</h2></div>'
+               f'<div class="feature-grid">{features}</div></div></section>')
+
+    s1, s2, s3 = t["quick_steps"]
+    install = tabs_block([("macOS / Linux", INSTALL), ("Windows", INSTALL.replace("python3", "py"))], lang, "qs")
+    scaffold = code("vbrobot-community new-plugin my-plugin", "bash", "terminal", t)
+    sample = code(NL.join(["from vbrobot_community.plugin import Plugin", "", "class MyPlugin(Plugin):",
+                           "    def on_tick(self, context):", "        state = context.telemetry()"]), "python", "my-plugin/plugin.py", t)
+    run = code(NL.join(["vbrobot-community validate my-plugin",
+                        "vbrobot-community run my-plugin --trust-local --profile humanoid --ticks 50 --seed 42"]), "bash", "terminal", t)
+    out.append(f"""<section id="quickstart"><div class="wrap"><div class="section-head"><h2>{E(t['quick_title'])}</h2><p>{E(t['quick_body'])}</p></div>
+<ol class="steps"><li><h3>{E(s1)}</h3>{install}</li><li><h3>{E(s2)}</h3>{scaffold}{sample}</li>
+<li><h3>{E(s3)}</h3>{run}<p class="callout warn">{inline(t['trust_note'])}</p></li></ol>
+<p><a class="link-arrow" href="{url(lang, 'docs')}">{E(t['guide_cta'])} →</a></p></div></section>""")
+
+    caps = sorted({c for item in items for c in item["capabilities"]})
+    options = "".join(f"<option>{E(c)}</option>" for c in caps)
+    plugin_cards = []
     for item in items:
-        parts.append(f'<article data-plugin="{E(",".join(item["capabilities"]),quote=True)}"><h3>{E(item["name"])}</h3><p>{E(item["description"])}</p><p>{E(item["version"])} · {E(item["author"])}</p><p>'+''.join(f'<span class="badge">{E(c)}</span> ' for c in item["capabilities"])+f'</p><a href="{REPO}/tree/main/plugins/{quote(item["name"],safe="")}">Source</a></article>')
-    parts.append('</div></section><section><h2>'+tr("Demo minh họa","Illustrative demo")+'</h2><p>'+tr("Mô hình JavaScript độc lập, không phải SDK thật. STOP không thể đảo ngược trong phiên.","Independent JavaScript illustration, not the SDK. STOP cannot be reversed during this session.")+'</p><canvas id="robot" width="640" height="300" aria-label="Six-link robot illustration">Robot illustration</canvas><p><button id="start-demo">Start</button> <button id="stop-demo">STOP</button> <span id="demo-status" role="status">READY</span></p></section>')
-    parts.append(f'<section id="api"><h2>{E(d["api"])}</h2><a href="{BASE}{lang}/api/">API documentation</a></section>')
-    parts.append('<section id="contribute"><h2>'+E(d["contribute"]["title"])+'</h2><p>'+E(d["contribute"]["body"])+'</p><ol class="process">'+''.join('<li>'+x+'</li>' for x in ["Fork","Plugin","PR","CI","Review","Merge","Website"])+'</ol><p>'+tr("Checklist: manifest, kiểm thử, quyền tối thiểu, không chứa mã private.","Checklist: manifest, tests, least privilege, no private code.")+f'</p><a href="{BASE}{lang}/contribute/">{tr("Hướng dẫn chi tiết","Detailed guide")}</a></section>')
-    parts.append(f'<section id="community"><h2>{E(d["community"]["title"])}</h2><p>{E(d["community"]["body"])}</p><a href="{REPO}/issues">Issues</a> · <a href="{REPO}/discussions">Discussions</a></section>')
-    return "".join(parts)
+        badges = "".join(f'<span class="cap">{E(c)}</span>' for c in item["capabilities"])
+        source = f'{REPO}/tree/main/plugins/{quote(item["name"], safe="")}'
+        plugin_cards.append(
+            f'<article class="plugin" data-plugin="{E(",".join(item["capabilities"]), quote=True)}">'
+            f'<header><h3>{E(item["name"])}</h3><span class="ver">v{E(item["version"])}</span></header>'
+            f'<p>{E(item["description"])}</p><p class="caps">{badges}</p>'
+            f'<footer><span class="muted">{E(item["author"])} · {E(item["license"])}</span><a href="{source}">{E(t["source"])} →</a></footer></article>')
+    out.append(f"""<section id="plugins" class="band"><div class="wrap"><div class="section-head"><h2>{E(t['catalog_title'])}</h2><p>{E(t['catalog_body'])}</p></div>
+<div class="filters"><label><span class="sr">{E(t['search'])}</span><input id="search" type="search" placeholder="{E(t['search'])}…" autocomplete="off"></label>
+<label><span class="sr">Capability</span><select id="capability"><option value="">{E(t['all'])}</option>{options}</select></label>
+<span id="plugin-count" class="muted" role="status">{len(items)} / {len(items)}</span></div>
+<div class="plugin-grid">{''.join(plugin_cards)}</div></div></section>""")
+
+    out.append(f'<section id="workflow"><div class="wrap"><div class="section-head"><h2>{E(t["workflow_title"])}</h2></div>{flow(t)}'
+               f'<p><a class="link-arrow" href="{url(lang, "contribute")}">{E(t["contribute"])} →</a></p></div></section>')
+    out.append(f"""<section id="community" class="cta-band"><div class="wrap cta-inner"><div><h2>{E(t['community_title'])}</h2><p>{E(t['community_body'])}</p></div>
+<div class="actions"><a class="btn primary" href="{REPO}/discussions">{E(t['discussions'])}</a><a class="btn" href="{REPO}/issues/new/choose">{E(t['issues'])}</a></div></div></section>""")
+    return "".join(out)
+
+
+def simulator(lang, profs):
+    t = UI[lang]
+    tabs = "".join(
+        f'<button type="button" role="tab" id="p-{E(p["name"])}" data-profile="{E(p["name"])}" aria-controls="sim-panel" '
+        f'aria-selected="false" tabindex="-1"><b>{E(p["title"][lang])}</b><span>{E(p["name"])} · {len(p["joints"])}</span></button>'
+        for p in profs)
+    heads = "".join(f'<th scope="col">{E(t[k])}</th>' for k in ("joints", "range", "position", "velocity"))
+    help_items = "".join(f"<li>{inline(x)}</li>" for x in t["sim_help"])
+    command = code("", "bash", t["cli_equiv"], t, code_id="sim-cmd")
+    return page_head("SIL · JavaScript", t["sim_title"], t["sim_body"]) + f"""
+<section class="sim"><div class="wrap">
+<div class="sim-tabs" role="tablist" aria-label="Profiles">{tabs}</div>
+<div class="sim-layout" id="sim-panel" role="tabpanel">
+  <div class="sim-stage">
+    <div class="sim-headline"><div><h2 id="sim-title"></h2><p id="sim-summary" class="muted"></p></div><span id="sim-status" class="status" role="status" data-state="idle"></span></div>
+    <canvas id="sim-canvas" width="640" height="400" role="img" aria-label="{E(t['sim_title'])}"></canvas>
+    <div class="controls">
+      <button type="button" class="btn primary" id="sim-play">▶ {E(t['play'])}</button>
+      <button type="button" class="btn" id="sim-pause">❚❚ {E(t['pause'])}</button>
+      <button type="button" class="btn danger" id="sim-stop">■ {E(t['stop'])}</button>
+      <button type="button" class="btn ghost" id="sim-reset">↺ {E(t['reset'])}</button>
+      <label class="rate">{E(t['rate'])} <input id="sim-rate" type="range" min="0.25" max="3" step="0.25" value="1"><output id="sim-rate-out">1×</output></label>
+    </div>
+    <div class="controls secondary">
+      <button type="button" class="btn ghost" id="sim-violate">⚠ {E(t['violate'])}</button>
+      <button type="button" class="btn ghost" id="sim-record">● {E(t['record'])}</button><span id="sim-record-out" class="muted" role="status"></span>
+    </div>
+    {command}
+  </div>
+  <aside class="sim-side">
+    <p id="sim-meta" class="meta"></p>
+    <div class="table-wrap"><table class="joints"><thead><tr>{heads}</tr></thead><tbody id="sim-joints"></tbody></table></div>
+    <h3>{E(t['log'])}</h3><ol id="sim-log" class="log" aria-live="polite"></ol>
+    <ul class="help">{help_items}</ul>
+  </aside>
+</div></div></section>"""
+
+
+def render_block(block, lang):
+    kind = block[0]
+    t = UI[lang]
+    if kind == "p":
+        return f"<p>{inline(tr(block[1], lang))}</p>"
+    if kind == "h3":
+        return f"<h3>{E(tr(block[1], lang))}</h3>"
+    if kind in ("note", "warn"):
+        return f'<p class="callout {kind}">{inline(tr(block[1], lang))}</p>'
+    if kind in ("ul", "ol"):
+        return f"<{kind}>" + "".join(f"<li>{inline(x)}</li>" for x in tr(block[1], lang)) + f"</{kind}>"
+    if kind == "code":
+        return code(block[2], block[1], block[1], t)
+    if kind == "source":
+        return code(read_text(block[1]).rstrip("\n"), block[2], block[1], t)
+    if kind == "tabs":
+        return tabs_block(block[1], lang, "install")
+    if kind == "table":
+        head, rows = tr(block[1], lang)
+        thead = "".join(f'<th scope="col">{inline(h)}</th>' for h in head)
+        tbody = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in row) + "</tr>" for row in rows)
+        return f'<div class="table-wrap"><table><thead><tr>{thead}</tr></thead><tbody>{tbody}</tbody></table></div>'
+    raise ValueError("Unknown block " + kind)
+
+
+def docs_shell(lang, toc_title, toc, body):
+    t = UI[lang]
+    return (f'<div class="wrap docs"><aside class="toc"><nav aria-label="{E(t["on_page"])}"><p class="toc-title">{E(toc_title)}</p>'
+            f'<ol>{toc}</ol></nav></aside><article class="prose">{body}</article></div>')
+
+
+def docs(lang):
+    t = UI[lang]
+    toc = "".join(f'<li><a href="#{g["id"]}">{E(g["title"][lang])}</a></li>' for g in GUIDES)
+    body = "".join(f'<section id="{g["id"]}" class="doc-section"><h2>{E(g["title"][lang])}</h2>'
+                   + "".join(render_block(b, lang) for b in g["blocks"]) + "</section>" for g in GUIDES)
+    return page_head("Docs", t["docs_title"], t["docs_body"]) + docs_shell(lang, t["on_page"], toc, body)
+
+
+def api(lang):
+    t = UI[lang]
+    modules = api_sections()
+    toc = "".join(f'<li><a href="#mod-{m}">{E(m)}</a></li>' for m, _, _ in modules)
+    body = []
+    for name, doc, members in modules:
+        body.append(f'<section id="mod-{name}" class="doc-section"><h2><code>vbrobot_community.{E(name)}</code></h2><p>{E(doc)}</p>')
+        for member, kind, sig, mdoc, methods in members:
+            body.append(f'<div class="api-item"><h3><span class="kw">{kind}</span> <code>{E(member)}{E(sig)}</code></h3><p>{E(mdoc)}</p>')
+            if methods:
+                body.append("<dl>" + "".join(f"<dt><code>{E(m)}{E(s)}</code></dt><dd>{E(d) or '—'}</dd>" for m, s, d in methods) + "</dl>")
+            body.append("</div>")
+        body.append("</section>")
+    return page_head("API", t["api_title"], t["api_body"]) + docs_shell(lang, "Modules", toc, "".join(body))
+
+
+def contribute(lang):
+    t = UI[lang]
+    guide = next(g for g in GUIDES if g["id"] == "contribute")
+    checks = "".join(f'<li><label><input type="checkbox"> {E(c)}</label></li>' for c in t["checks"])
+    links = [(f"{REPO}/blob/main/CONTRIBUTING.md", "CONTRIBUTING.md"),
+             (f"{REPO}/blob/main/.github/PULL_REQUEST_TEMPLATE.md", "Pull request template"),
+             (f"{REPO}/discussions", t["discussions"]), (f"{REPO}/issues/new/choose", t["issues"])]
+    link_items = "".join(f'<li><a href="{h}">{E(l)} →</a></li>' for h, l in links)
+    blocks = "".join(render_block(b, lang) for b in guide["blocks"])
+    return page_head("Pull request · CI · Review", t["contrib_title"], t["contrib_body"]) + f"""
+<section><div class="wrap">{flow(t)}</div></section>
+<section class="band"><div class="wrap split"><div class="prose">{blocks}
+<p><a class="link-arrow" href="{url(lang, 'docs', 'develop')}">{E(t['guide_cta'])} →</a></p></div>
+<div class="card"><h2>{E(t['checklist'])}</h2><ul class="checks">{checks}</ul><ul class="links">{link_items}</ul></div></div></section>"""
 
 
 def build():
@@ -129,25 +454,30 @@ def build():
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
-    items = catalog()
+    items, profs = catalog(), profiles()
     (OUT / "catalog.json").write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
-    for asset in ("style.css","logo.svg","app.js"):
+    (OUT / "profiles.json").write_text(json.dumps(profs, ensure_ascii=False, indent=2), encoding="utf-8")
+    for asset in ASSETS:
         shutil.copyfile(SITE / asset, OUT / asset)
-    for lang in ("vi","en"):
-        target = OUT / lang
-        (target / "api").mkdir(parents=True)
-        (target / "index.html").write_text(page(lang,home(lang,items)),encoding="utf-8")
-        (target / "contribute").mkdir()
-        (target / "contribute" / "index.html").write_text(page(lang,contribution(lang)),encoding="utf-8")
-        docs = api_docs()
-        import re
-        names = re.findall(r"<h3>(.*?)</h3>",docs)
-        toc = '<ul>'+''.join(f'<li><a href="#module-{i}">{name}</a></li>' for i,name in enumerate(names))+'</ul>'
-        for i,name in enumerate(names):
-            docs=docs.replace(f"<h3>{name}</h3>",f'<h3 id="module-{i}">{name}</h3>',1)
-        (target / "api" / "index.html").write_text(page(lang,"<h1>API documentation</h1>"+toc+docs,"API — VBrobot Community"),encoding="utf-8")
-    (OUT / "index.html").write_text(page("vi",home("vi",items),root=True),encoding="utf-8")
-    (OUT / "404.html").write_text(page("en",f'<h1>404</h1><a href="{BASE}">Home / Trang chủ</a>'),encoding="utf-8")
+    sim_scripts = ("app.js", "sim.js")
+    for lang in LANGS:
+        t = UI[lang]
+        pages = {
+            "home": (home(lang, items, profs), "VBrobot Community", t["tagline"], profs, sim_scripts),
+            "simulator": (simulator(lang, profs), f"{t['sim_title']} — VBrobot Community", t["sim_body"], profs, sim_scripts),
+            "docs": (docs(lang), f"{t['docs_title']} — VBrobot Community", t["docs_body"], None, ("app.js",)),
+            "api": (api(lang), f"{t['api_title']} — VBrobot Community", t["api_body"], None, ("app.js",)),
+            "contribute": (contribute(lang), f"{t['contrib_title']} — VBrobot Community", t["contrib_body"], None, ("app.js",)),
+        }
+        for name, (content, title, description, data, scripts) in pages.items():
+            target = OUT / lang / PAGES[name]
+            target.mkdir(parents=True, exist_ok=True)
+            (target / "index.html").write_text(layout(lang, name, content, title, description, data, scripts), encoding="utf-8")
+    root = layout("vi", "home", home("vi", items, profs), "VBrobot Community", UI["vi"]["tagline"], profs, sim_scripts)
+    (OUT / "index.html").write_text(root.replace('data-root="no"', 'data-root="yes"', 1), encoding="utf-8")
+    actions = f'<div class="actions"><a class="btn primary" href="{BASE}vi/">Trang chủ</a><a class="btn" href="{BASE}en/">Home</a></div>'
+    missing = page_head("404", "404", "Trang không tồn tại · Page not found", actions)
+    (OUT / "404.html").write_text(layout("en", "404", missing, "404 — VBrobot Community", "Page not found"), encoding="utf-8")
     (OUT / ".nojekyll").touch()
 
 

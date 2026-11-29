@@ -3,7 +3,11 @@ import json
 import unittest
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
+
 import build
+
+PAGES = ("index.html", "404.html") + tuple(
+    f"{lang}/{page}index.html" for lang in build.LANGS for page in build.PAGES.values())
 
 
 class Page(HTMLParser):
@@ -11,6 +15,9 @@ class Page(HTMLParser):
         super().__init__()
         self.ids = set()
         self.links = []
+        self.scripts = []
+        self.data = None
+        self._in_data = False
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attrs):
@@ -22,6 +29,17 @@ class Page(HTMLParser):
         for key in ("href", "src"):
             if key in attrs:
                 self.links.append(attrs[key])
+        if tag == "script":
+            self.scripts.append(attrs)
+            self._in_data = attrs.get("type") == "application/json"
+
+    def handle_data(self, data):
+        if self._in_data:
+            self.data = (self.data or "") + data
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self._in_data = False
 
 
 class SiteTests(unittest.TestCase):
@@ -31,17 +49,15 @@ class SiteTests(unittest.TestCase):
 
     def test_pages_and_links(self):
         root = build.OUT
-        for name in ("index.html", "404.html", "vi/index.html", "en/index.html",
-                     "vi/api/index.html", "en/api/index.html",
-                     "vi/contribute/index.html", "en/contribute/index.html"):
+        for name in PAGES:
             self.assertTrue((root / name).is_file(), name)
         for path in root.rglob("*.html"):
             page = Page(path)
             for link in page.links:
-                with self.subTest(page=path.name, link=link):
+                with self.subTest(page=str(path.relative_to(root)), link=link):
                     url = urlsplit(link)
                     if url.scheme or url.netloc:
-                        self.assertFalse(url.scheme not in ("https",))
+                        self.assertEqual(url.scheme, "https")
                         continue
                     if url.path.startswith(build.BASE):
                         target = root / url.path[len(build.BASE):]
@@ -55,13 +71,45 @@ class SiteTests(unittest.TestCase):
                     if url.fragment:
                         self.assertIn(url.fragment, Page(target).ids)
 
+    def test_scripts_are_local_and_not_inline(self):
+        for path in build.OUT.rglob("*.html"):
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("Content-Security-Policy", text)
+            for script in Page(path).scripts:
+                with self.subTest(page=path.name, script=script):
+                    if script.get("type") == "application/json":
+                        continue
+                    self.assertTrue(script.get("src", "").startswith(build.BASE))
+
     def test_catalog_and_home(self):
-        items = json.loads((build.OUT / "catalog.json").read_text())
+        items = json.loads((build.OUT / "catalog.json").read_text(encoding="utf-8"))
         self.assertEqual(items, build.catalog())
         for name in ("index.html", "vi/index.html", "en/index.html"):
             page = Page(build.OUT / name)
-            self.assertTrue({"overview","features","quickstart","plugins","robot",
-                             "start-demo","stop-demo","search","capability"} <= page.ids)
+            self.assertTrue({"overview", "features", "quickstart", "plugins", "profiles", "workflow",
+                             "community", "hero-sim", "search", "capability"} <= page.ids)
+
+    def test_simulator_covers_every_profile(self):
+        profiles = json.loads((build.SITE / "profiles.json").read_text(encoding="utf-8"))
+        names = [p["name"] for p in profiles]
+        self.assertEqual(names, ["industrial-6", "linear-3", "mobile", "quadruped", "humanoid"])
+        sim = (build.SITE / "sim.js").read_text(encoding="utf-8")
+        for lang in build.LANGS:
+            page = Page(build.OUT / lang / "simulator" / "index.html")
+            self.assertEqual(json.loads(page.data), profiles)
+            self.assertTrue({"sim-canvas", "sim-play", "sim-stop", "sim-reset", "sim-joints", "sim-log"} <= page.ids)
+            for name in names:
+                self.assertIn("p-" + name, page.ids)
+        for name in names:
+            self.assertIn(f'"{name}"', sim)
+
+    def test_guides(self):
+        expected = {"architecture", "install", "integrate", "develop", "test", "evaluate", "upgrade", "contribute", "troubleshoot"}
+        for lang in build.LANGS:
+            page = Page(build.OUT / lang / "docs" / "index.html")
+            self.assertTrue(expected <= page.ids, lang)
+            text = (build.OUT / lang / "docs" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("keep_above_start", text)
 
 
 if __name__ == "__main__":
