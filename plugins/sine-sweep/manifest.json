@@ -1,0 +1,9 @@
+{
+  "name": "sine-sweep",
+  "version": "0.1.0",
+  "author": "VBrobot Community",
+  "description": "Sweep every joint with a small bounded sine velocity.",
+  "capabilities": ["read_telemetry", "plan_motion", "ui_panel"],
+  "sdk_version": "0.1.0",
+  "license": "Apache-2.0"
+}

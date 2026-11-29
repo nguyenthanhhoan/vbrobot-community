@@ -29,5 +29,11 @@ jobs:
           set -euo pipefail
           for plugin in plugins/*/; do
             vbrobot-community validate "$plugin"
-            vbrobot-community test "$plugin" --trust-local --ticks 10 --seed 42
+            for profile in industrial-6 linear-3 mobile quadruped humanoid; do
+              vbrobot-community test "$plugin" --trust-local --profile "$profile" --ticks 10 --seed 42
+            done
           done
+      - name: Run plugin unit tests
+        run: python -B -m unittest discover -s tests/plugins -v
+      - name: Run integration example
+        run: python -I examples/integrate_sandbox.py
