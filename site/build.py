@@ -49,12 +49,20 @@ def api_docs():
 def page(lang, content, title="VBrobot Community", root=False):
     vi = lang == "vi"
     labels = ["Giới thiệu","Tính năng","Bắt đầu","Plugin","Tài liệu API","Đóng góp","Cộng đồng"] if vi else ["Overview","Features","Quick start","Plugins","API docs","Contribute","Community"]
-    links = ["#overview","#features","#quickstart","#plugins","api/","#contribute","#community"]
+    links = ["#overview","#features","#quickstart","#plugins","api/","contribute/","#community"]
     nav = "".join(f'<a href="{BASE}{lang}/{link}">{label}</a>' for label,link in zip(labels,links))
     footer = " · ".join(f'<a href="{REPO}/blob/main/{file}">{label}</a>' for file,label in [("LICENSE","Apache-2.0"),("SECURITY.md","Security"),("CODE_OF_CONDUCT.md","Code of Conduct")])
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(title)}</title><meta name="description" content="VBrobot Community — public robotics SDK and SIL simulation"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="Simulation-only community robotics SDK"><link rel="icon" href="{BASE}logo.svg"><link rel="stylesheet" href="{BASE}style.css"><script defer src="{BASE}app.js"></script></head>
+<title>{E(title)}</title><meta name="description" content="VBrobot Community — public robotics SDK and SIL simulation"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="Simulation-only community robotics SDK"><link rel="icon" href="{BASE}logo.svg"><link rel="stylesheet" href="{BASE}style.css"><script defer src="{BASE}app.js"></script></head>
 <body data-root="{'yes' if root else 'no'}"><a class="skip" href="#main">Skip to content</a><header><a href="{BASE}"><img src="{BASE}logo.svg" width="36" height="36" alt=""> VBrobot Community</a><nav aria-label="Navigation">{nav}</nav><div><a data-lang="vi" href="{BASE}vi/">VI</a> · <a data-lang="en" href="{BASE}en/">EN</a></div></header><main id="main">{content}</main><footer>{footer} · <a href="{REPO}">GitHub</a></footer></body></html>"""
+
+
+def ci_badge():
+    import os
+    status = os.environ.get("COMMUNITY_CI_STATUS", "unknown")
+    if status not in ("success", "failure", "pending", "unknown"):
+        status = "unknown"
+    return f'<span class="badge" data-ci="{status}">CI: {status} (build snapshot)</span>'
 
 
 def code(value):
@@ -92,14 +100,14 @@ def home(lang, items):
     vi = lang == "vi"
     d = json.loads((SITE / (lang+".json")).read_text(encoding="utf-8"))
     def tr(a,b): return a if vi else b
-    parts = [f'<section class="hero"><img src="{BASE}logo.svg" width="80" height="80" alt="VBrobot"><p class="eyebrow">COMMUNITY SDK / 0.1.0</p><h1>{E(d["hero"])}</h1><p>{E(d["intro"])}</p><a class="cta" href="#quickstart">{E(d["start"])}</a> <a class="cta" href="{REPO}">GitHub</a><p class="badges"><a href="{REPO}/actions/workflows/ci.yml">CI status</a> · v0.1.0 · Apache-2.0 · Python 3.10+</p></section>']
+    parts = [f'<section class="hero"><img src="{BASE}logo.svg" width="80" height="80" alt="VBrobot"><p class="eyebrow">COMMUNITY SDK / 0.1.0</p><h1>{E(d["hero"])}</h1><p>{E(d["intro"])}</p><a class="cta" href="#quickstart">{E(d["start"])}</a> <a class="cta" href="{REPO}">GitHub</a><p class="badges"><a href="{REPO}/actions/workflows/ci.yml">{ci_badge()}</a> · v0.1.0 · Apache-2.0 · Python 3.10+</p></section>']
     parts.append('<section id="overview"><h2>'+tr("Giới thiệu","Overview")+'</h2><p>'+tr("Nền tảng hướng tới học tập, phát triển và thử nghiệm robot cho sinh viên, nhà phát triển và doanh nghiệp.","A platform for robotics learning, development and experimentation for students, developers and businesses.")+'</p><svg class="architecture" viewBox="0 0 640 160" role="img" aria-label="Private core separate from public SDK, plugins and SIL"><g fill="none" stroke="currentColor"><rect x="10" y="20" width="180" height="50" rx="8"/><path d="M205 10v140" stroke-dasharray="5 5"/><rect x="220" y="20" width="200" height="50" rx="8"/><rect x="440" y="20" width="190" height="50" rx="8"/><path d="M420 45h20M535 70v35"/><rect x="440" y="105" width="190" height="45" rx="8"/></g><g fill="currentColor" text-anchor="middle" font-size="15"><text x="100" y="50">Private core</text><text x="320" y="50">Community SDK</text><text x="535" y="50">Plugin</text><text x="535" y="133">Sandbox SIL</text></g></svg><strong>Simulation only</strong></section>')
     features = [("Sandbox SIL","SIL sandbox"),("Robot đa cấu hình","Robot profiles"),("Quyền mặc định từ chối","Deny-by-default capabilities"),("STOP một chiều","Latched STOP"),("CLI","CLI"),("CI tự kiểm thử","Automated CI"),("Danh mục plugin","Plugin catalog")]
     parts.append('<section id="features"><h2>'+E(d["features"]["title"])+'</h2><div class="grid">'+''.join('<article>'+feature_icon(i)+'<h3>'+tr(a,b)+'</h3></article>' for i,(a,b) in enumerate(features))+'</div></section>')
     parts.append('<section id="quickstart"><h2>'+E(d["quickstart"]["title"])+'</h2><p>'+E(d["quickstart"]["body"])+'</p><div role="group" aria-label="Operating system">'+''.join(f'<button data-os="{os}" aria-pressed="{str(i==0).lower()}">{os}</button>' for i,os in enumerate(("macOS","Linux","Windows")))+'</div>')
     for i,os in enumerate(("macOS","Linux","Windows")):
         py = "py" if os=="Windows" else "python3"
-        parts.append(f'<div data-platform="{os}"'+(' hidden' if i else '')+'>'+code(py+" -m pip install git+"+REPO+".git#subdirectory=sdk")+'</div>')
+        parts.append(f'<div data-platform="{os}"'+(' hidden' if i else '')+'>'+code(py+' -m pip install "git+'+REPO+'.git#subdirectory=sdk"')+'</div>')
     parts.append(code("vbrobot-community new-plugin my-plugin\nvbrobot-community validate my-plugin\nvbrobot-community run my-plugin --trust-local --ticks 10 --seed 42")+ '<h3>'+tr("Plugin tối thiểu","Minimal plugin")+'</h3>'+code("from vbrobot_community.plugin import Plugin\n\nclass Example(Plugin):\n    def on_tick(self, context):\n        pass")+'<h3>'+tr("JSON minh họa","Illustrative JSON")+'</h3>'+code(json.dumps({"ticks":10,"violations":[],"stopped":True,"physical_release_allowed":False},indent=2))+'</section>')
     parts.append('<section id="plugins"><h2>'+E(d["catalog"])+'</h2><p>'+E(d["catalog_note"])+'</p><label>'+tr("Tìm kiếm","Search")+' <input id="search" type="search"></label> <label>Capability <select id="capability"><option value="">All</option>'+''.join(f'<option>{E(c)}</option>' for c in sorted({c for item in items for c in item["capabilities"]}))+'</select></label><div class="grid">')
     from urllib.parse import quote
