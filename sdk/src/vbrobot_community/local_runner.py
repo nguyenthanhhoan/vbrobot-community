@@ -9,7 +9,7 @@ from pathlib import Path
 from .testing import validate_plugin
 from .sandbox import Sandbox
 from .capabilities import Capability, CapabilityPolicy
-from .isolation import HostProtocol
+from .isolation import HostProtocol, _unique, _reject_constant
 from .worker_protocol import encode_frame, read_frame
 
 
@@ -32,7 +32,7 @@ def run_local(directory, profile="industrial-6", ticks=10, seed=0):
             try:
                 proc.stdin.write(encode_frame(json.dumps(data, allow_nan=False).encode()))
                 proc.stdin.flush()
-                result.put((True, json.loads(read_frame(proc.stdout))))
+                result.put((True, json.loads(read_frame(proc.stdout), object_pairs_hook=_unique, parse_constant=_reject_constant)))
             except Exception:
                 result.put((False, None))
         threading.Thread(target=io, daemon=True).start()
@@ -52,11 +52,11 @@ def run_local(directory, profile="industrial-6", ticks=10, seed=0):
             seed=seed, grants=sorted(c.value for c in manifest.capabilities))).encode()))
         proc.stdin.flush()
         for phase in range(ticks+2):
+            if phase == ticks+1:
+                sim.stop()
             state = None
             if Capability.READ_TELEMETRY in manifest.capabilities:
                 state = json.loads(host.handle(b'{"op":"telemetry"}'))
-            if phase == ticks+1:
-                sim.stop()
             requests = exchange(state)
             if type(requests) is not list or len(requests)>32:
                 raise ValueError("Invalid worker requests")
@@ -67,6 +67,7 @@ def run_local(directory, profile="industrial-6", ticks=10, seed=0):
                     policy.require(Capability.UI_PANEL)
                     if set(request) != {"op","data"}:
                         raise ValueError("Invalid panel")
+                    json.dumps(request["data"], allow_nan=False)
                     panels[:] = [request["data"]]
                 else:
                     if request.get("op") != "plan_motion" or not 1 <= phase <= ticks:
