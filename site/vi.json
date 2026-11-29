@@ -20,5 +20,14 @@
   },
   "catalog": "Danh mục plugin",
   "catalog_note": "Sinh từ manifest; việc xuất hiện trong danh mục không chứng nhận an toàn.",
-  "api": "Tài liệu API (docstring tiếng Anh)"
+  "api": "Tài liệu API (docstring tiếng Anh)",
+  "feature_descriptions": [
+    "Thử chuyển động robot trong môi trường SIL xác định, không kết nối phần cứng thật.",
+    "Chọn các cấu hình giả lập robot công nghiệp 6 trục, robot di động và robot bốn chân.",
+    "Mỗi plugin chỉ được yêu cầu những quyền đã khai báo; quyền khác mặc định bị từ chối.",
+    "Khi STOP được kích hoạt, phiên mô phỏng không thể khôi phục chuyển động bằng plugin.",
+    "Tạo, kiểm tra và chạy thử plugin tin cậy bằng công cụ dòng lệnh cộng đồng.",
+    "GitHub Actions tự kiểm tra SDK và plugin trên các phiên bản Python được hỗ trợ.",
+    "Khám phá plugin được tổng hợp tự động từ manifest sau khi chủ dự án duyệt."
+  ]
 }
