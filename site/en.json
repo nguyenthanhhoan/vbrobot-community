@@ -20,5 +20,14 @@
   },
   "catalog": "Plugin catalog",
   "catalog_note": "Generated from manifests; listing is not a security certification.",
-  "api": "API documentation"
+  "api": "API documentation",
+  "feature_descriptions": [
+    "Experiment with deterministic robot movement in SIL without connecting to physical hardware.",
+    "Choose synthetic industrial six-axis, mobile, and quadruped robot profiles.",
+    "Plugins request only declared capabilities; all other permissions are denied by default.",
+    "Once STOP is latched, plugins cannot resume motion in the simulation session.",
+    "Create, validate, and locally test trusted plugins with the community CLI.",
+    "GitHub Actions checks the SDK and plugins across supported Python versions.",
+    "Discover plugins automatically listed from manifests after owner review."
+  ]
 }
