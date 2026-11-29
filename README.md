@@ -21,9 +21,9 @@ Chỉ dùng --trust-local với mã tin cậy. Plugin chạy với quyền ngư�
 
 ## VBrobot core runtime (compiled) / Lõi VBrobot (biên dịch)
 
-The VBrobot core ships separately as compiled binary wheels (`vbrobot-core`, import `vbrobot`) — no source code. Currently Linux x86_64, Python 3.10–3.12; macOS, Windows and Linux aarch64 will follow.
+The VBrobot core ships separately as compiled binary wheels (`vbrobot-core`, import `vbrobot`) — no source code. Currently Linux x86_64 and aarch64 (ARM64), Python 3.10–3.12; macOS and Windows will follow.
 
-Lõi VBrobot được phát hành riêng dưới dạng wheel nhị phân đã biên dịch (không kèm mã nguồn). Hiện có Linux x86_64, Python 3.10–3.12.
+Lõi VBrobot được phát hành riêng dưới dạng wheel nhị phân đã biên dịch (không kèm mã nguồn). Hiện có Linux x86_64 và aarch64 (ARM64), Python 3.10–3.12.
 
 ```sh
 python3 -m pip install vbrobot-core==1.0.0 \
