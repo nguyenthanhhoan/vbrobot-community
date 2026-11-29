@@ -1,0 +1,32 @@
+name: Community CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ./sdk
+      - run: python -m unittest discover -s sdk/tests -v
+      - name: Validate and exercise plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          for plugin in plugins/*/; do
+            vbrobot-community validate "$plugin"
+            vbrobot-community test "$plugin" --trust-local --ticks 10 --seed 42
+          done
