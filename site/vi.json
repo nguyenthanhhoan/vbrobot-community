@@ -1,0 +1,24 @@
+{
+  "hero": "Phát triển robot cùng cộng đồng",
+  "intro": "SDK công khai, giao diện plugin và môi trường mô phỏng SIL. Không hỗ trợ điều khiển phần cứng.",
+  "start": "Bắt đầu",
+  "features": {
+    "title": "Tính năng",
+    "body": "Mô phỏng robot công nghiệp 6 trục, mobile và quadruped; quyền plugin, giới hạn chuyển động và STOP một chiều."
+  },
+  "quickstart": {
+    "title": "Bắt đầu nhanh",
+    "body": "Python 3.10 trở lên. Chỉ dùng --trust-local với mã bạn tin cậy: plugin chạy với quyền người dùng, không phải ranh giới bảo mật. Mặc định từ chối thực thi."
+  },
+  "contribute": {
+    "title": "Đóng góp",
+    "body": "Fork repository, tạo plugin, kiểm tra manifest, thử nghiệm mã của chính bạn và gửi Pull Request. Chủ dự án review trước khi merge."
+  },
+  "community": {
+    "title": "Cộng đồng",
+    "body": "Báo lỗi và đề xuất tính năng trên GitHub."
+  },
+  "catalog": "Danh mục plugin",
+  "catalog_note": "Sinh từ manifest; việc xuất hiện trong danh mục không chứng nhận an toàn.",
+  "api": "Tài liệu API (docstring tiếng Anh)"
+}
