@@ -1,0 +1,24 @@
+{
+  "hero": "Build robotics with the community",
+  "intro": "Public SDK, plugin interfaces and SIL simulation. No physical hardware control.",
+  "start": "Get started",
+  "features": {
+    "title": "Features",
+    "body": "Synthetic industrial six-axis, mobile and quadruped profiles, plugin capabilities, motion limits and irreversible STOP."
+  },
+  "quickstart": {
+    "title": "Quick start",
+    "body": "Python 3.10 or newer. Use --trust-local only for code you trust: plugins run with your user permissions, not within a security boundary. Execution is denied by default."
+  },
+  "contribute": {
+    "title": "Contribute",
+    "body": "Fork the repository, create a plugin, validate its manifest, test your own code and submit a pull request. Owner review precedes merge."
+  },
+  "community": {
+    "title": "Community",
+    "body": "Report bugs and propose features on GitHub."
+  },
+  "catalog": "Plugin catalog",
+  "catalog_note": "Generated from manifests; listing is not a security certification.",
+  "api": "API documentation"
+}
