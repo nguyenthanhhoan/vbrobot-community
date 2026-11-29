@@ -1,0 +1,9 @@
+{
+  "tick": 5,
+  "stopped": true,
+  "expected": {
+    "tick": 5,
+    "stopped": true,
+    "physical_release_allowed": false
+  }
+}
