@@ -8,7 +8,7 @@ permissions:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -49,13 +49,20 @@ jobs:
           cmake --build hil/build
           ctest --test-dir hil/build --output-on-failure
           ./hil/build/test_vbhil --vectors | diff - hil/c/golden_vectors.txt
-      - name: Install compiled vbrobot-core (binary wheel from GitHub Releases) and MuJoCo
+      - name: Install compiled vbrobot-core (binary wheel from GitHub Releases), MuJoCo and video writers
         run: >-
-          python -m pip install mujoco==3.3.7 --only-binary=:all: vbrobot-core==1.2.0
+          python -m pip install mujoco==3.3.7 pillow imageio imageio-ffmpeg --only-binary=:all: vbrobot-core==1.2.0
           --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.2.0
-      - name: Run the 43 integration examples (incl. physics and HIL)
+      - name: Software OpenGL for headless 3D rendering (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libosmesa6
+          echo "MUJOCO_GL=osmesa" >> "$GITHUB_ENV"
+      - name: Run the 49 integration examples (incl. 3D physics and HIL)
         env:
           VBROBOT_REQUIRE_CORE: "1"
+          VBROBOT_REQUIRE_3D: "1"
         run: python -B -m unittest discover -s tests/examples -v
 
   hil-windows:
@@ -81,7 +88,11 @@ jobs:
       - run: python -m unittest sdk/tests/test_hil.py -v
       - name: Python SBC client against the C virtual MCU protocol
         shell: bash
-        run: python -c "import subprocess,sys; from vbrobot_community import hil; p=subprocess.run([sys.executable,'hil/sbc/vbhil_client.py','--stdio'],input=b'',capture_output=True); m=list(hil.Receiver().feed(p.stdout)); assert m and m[0].type==hil.HELLO, m; print(m[0].body)"
+        run: |
+          for app in sine crawl drive sweep; do
+            python -c "import subprocess,sys; from vbrobot_community import hil; p=subprocess.run([sys.executable,'hil/sbc/vbhil_client.py','--stdio','--app','$app'],input=b'',capture_output=True); m=list(hil.Receiver().feed(p.stdout)); assert m and m[0].type==hil.HELLO, m; print('$app', m[0].body)"
+          done
+          ./hil/build/Release/virtual_mcu.exe --app crawl < /dev/null | python -c "import sys; from vbrobot_community import hil; m=list(hil.Receiver().feed(sys.stdin.buffer.read())); assert m and m[0].type==hil.HELLO, m; print(m[0].body)"
 
   firmware:
     # Compile the reference firmware for every supported board with PlatformIO.
@@ -90,7 +101,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [uno, megaatmega2560, esp32dev, nucleo_f446re, pico]
+        include:          # every board, each with one of the sample controllers (hil/c/vbhil_apps.h)
+          - {env: uno, app: sweep}
+          - {env: megaatmega2560, app: crawl}
+          - {env: esp32dev, app: crawl}
+          - {env: nucleo_f446re, app: drive}
+          - {env: pico, app: sweep}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -104,3 +120,9 @@ jobs:
           key: platformio-${{ matrix.env }}-${{ hashFiles('hil/firmware/platformio.ini') }}
       - run: python -m pip install platformio
       - run: pio run -d hil/firmware -e ${{ matrix.env }}
+      - name: Build with the ${{ matrix.app }} sample controller
+        env:
+          PLATFORMIO_BUILD_FLAGS: '-DVBHIL_APP=\"${{ matrix.app }}\"'
+        run: |
+          pio run -d hil/firmware -e ${{ matrix.env }} 2>&1 | tee build.log
+          grep -q "sample controller: ${{ matrix.app }}" build.log

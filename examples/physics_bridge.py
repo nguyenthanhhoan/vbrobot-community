@@ -1,4 +1,4 @@
-"""Shared helpers for the physics and hardware-in-the-loop examples (39-43).
+"""Shared helpers for the physics, hardware-in-the-loop and 3D examples (39-49).
 
 They use the compiled core's public ``vbrobot.physics`` module (vbrobot-core
 >= 1.2.0) with MuJoCo (``pip install mujoco``):
@@ -47,13 +47,16 @@ def model(profile):
     return physics().robot_model(FAMILY[profile], joints(profile), name=profile.replace("-", "_"))
 
 
-def device(*fault_options):
-    """argv and label of a HIL device process speaking the protocol on stdin/stdout."""
+def device(*fault_options, app=None):
+    """argv and label of a HIL device process speaking the protocol on stdin/stdout.
+
+    ``app`` picks a sample controller (sine, crawl, drive, sweep -- hil/c/vbhil_apps.h)."""
     exe = os.environ.get("VBHIL_VIRTUAL_MCU") or next((str(p) for p in _BUILT if p.is_file()), None)
+    extra = ["--app", app] if app else []
     if exe:
-        return [exe, *fault_options], "virtual MCU (C99 firmware code)"
+        return [exe, *extra, *fault_options], "virtual MCU (C99 firmware code)"
     check(not fault_options, "fault options need the C virtual MCU")
-    return [sys.executable, str(CLIENT), "--stdio"], "Python SBC client"
+    return [sys.executable, str(CLIENT), "--stdio", *extra], "Python SBC client"
 
 
 def finish(example, sim, **metrics):

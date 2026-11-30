@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from content import GUIDES, INSTALL, REPO, UI
+import content_3d as C3
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
@@ -17,9 +18,10 @@ BASE = "/vbrobot-community/"
 LANGS = ("vi", "en")
 E = html.escape
 ASSETS = ("style.css", "logo.svg", "app.js", "sim.js")
+MEDIA = SITE / "media"
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
        "media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
-PAGES = {"home": "", "simulator": "simulator/", "docs": "docs/", "examples": "examples/", "api": "api/", "contribute": "contribute/"}
+PAGES = {"home": "", "simulator": "simulator/", "physics": "3d/", "docs": "docs/", "examples": "examples/", "api": "api/", "contribute": "contribute/"}
 NL = "\n"
 
 
@@ -121,6 +123,7 @@ KEYWORDS = {
                "with", "not", "and", "or", "True", "False", "None", "self", "lambda", "print"},
     "bash": {"for", "do", "done", "in", "echo", "cd", "git", "python3", "py", "gh", "source", "vbrobot-community"},
     "json": {"true", "false", "null"},
+    "c": {"static", "void", "const", "float", "unsigned", "int", "for", "return", "if", "else", "struct"},
 }
 
 
@@ -214,9 +217,10 @@ def page_head(kicker, title, body, extra=""):
 def layout(lang, page, content, title, description, data=None, scripts=("app.js",)):
     t = UI[lang]
     other = "en" if lang == "vi" else "vi"
-    targets = [("simulator", ""), ("docs", ""), ("examples", ""), ("home", "plugins"), ("api", ""), ("contribute", "")]
+    targets = [("simulator", ""), ("physics", ""), ("docs", ""), ("examples", ""), ("home", "plugins"), ("api", ""), ("contribute", "")]
+    labels = [t["nav"][0], C3.T[lang]["nav"], *t["nav"][1:]]
     nav = []
-    for label, (name, frag) in zip(t["nav"], targets):
+    for label, (name, frag) in zip(labels, targets):
         current = ' aria-current="page"' if name == page and not frag else ""
         nav.append(f'<a href="{url(lang, name, frag)}"{current}>{E(label)}</a>')
     script_tags = "".join(f'<script defer src="{BASE}{s}"></script>' for s in scripts)
@@ -227,7 +231,7 @@ def layout(lang, page, content, title, description, data=None, scripts=("app.js"
     known = page if page in PAGES else "home"
     alternates = "".join(f'<link rel="alternate" hreflang="{l}" href="{url(l, known)}">' for l in LANGS) if page in PAGES else ""
     foot_links = [(url(lang, "docs"), t["nav"][1]), (url(lang, "examples"), t["nav"][2]), (url(lang, "simulator"), t["nav"][0]),
-                  (url(lang, "api"), "API"), (url(lang, "contribute"), t["nav"][5]), (f"{REPO}/discussions", t["discussions"]), (f"{REPO}/issues", "Issues"),
+                  (url(lang, "physics"), C3.T[lang]["nav"]), (url(lang, "api"), "API"), (url(lang, "contribute"), t["nav"][5]), (f"{REPO}/discussions", t["discussions"]), (f"{REPO}/issues", "Issues"),
                   (f"{REPO}/blob/main/SECURITY.md", "Security"), (f"{REPO}/blob/main/CODE_OF_CONDUCT.md", "Code of Conduct"),
                   (f"{REPO}/blob/main/LICENSE", "Apache-2.0")]
     footer_nav = "".join(f'<a href="{h}">{E(l)}</a>' for h, l in foot_links)
@@ -290,6 +294,15 @@ def home(lang, items, profs):
 <canvas id="hero-sim" width="640" height="400" role="img" aria-label="{E(t['sim_title'])}"></canvas></div></figure>
 </div></section>
 <section class="stats"><div class="wrap stats-grid">{stats}</div></section>""")
+
+    t3 = C3.T[lang]
+    teaser = "".join(f'<li>{icon(ic, 22)}<span><b>{E(a)}</b> — {E(b)}</span></li>' for ic, a, b in t3["features"][:4])
+    out.append(f'<section id="sim3d"><div class="wrap home-3d"><div class="section-head"><p class="kicker">{E(t3["kicker"])}</p>'
+               f'<h2>{E(t3["home_title"])}</h2><p>{E(t3["home_body"])}</p><ul class="teaser">{teaser}</ul>'
+               f'<div class="actions"><a class="btn primary" href="{url(lang, "physics")}">{E(t3["home_cta"])}</a>'
+               f'<a class="btn" href="{url(lang, "physics", "start")}">{E(t3["cta_flash"])}</a></div></div>'
+               f'<video autoplay muted loop playsinline preload="metadata" poster="{BASE}media/{C3.VIDEOS[0][0]}.jpg" width="960" height="540" '
+               f'aria-label="{E(t3["hero_caption"])}"><source src="{BASE}media/{C3.VIDEOS[0][0]}.mp4" type="video/mp4"></video></div></section>')
 
     cards = "".join(
         f'<a class="profile-card" href="{url(lang, "simulator", "p-" + p["name"])}">'
@@ -401,7 +414,7 @@ EX_INSTALL = (f"git clone {REPO}.git && cd vbrobot-community\n"
               "python3 -m pip install ./sdk mujoco vbrobot-core==1.2.0 \\\n"
               f"  --find-links {REPO}/releases/expanded_assets/core-v1.2.0\n"
               "python3 examples/01_industrial_pick_and_place.py\n"
-              "python3 -m unittest discover -s tests/examples -v   # all 43, as CI does")
+              "python3 -m unittest discover -s tests/examples -v   # all 49, as CI does")
 
 
 def examples(lang, profs):
@@ -443,6 +456,104 @@ def examples(lang, profs):
 <span id="ex-count" class="muted" role="status">{len(items)} / {len(items)}</span></div>
 <div class="plugin-grid">{''.join(cards)}</div></div></section>
 <section id="ex-featured" class="band"><div class="wrap"><div class="section-head"><h2>{E(t['ex_featured_title'])}</h2><p>{E(t['ex_featured_body'])}</p></div>{featured}</div></section>"""
+
+
+# ------------------------------------------------------------------ 3D physics & HIL
+def video_card(stem, script, title, body, t3, lang, big=False):
+    src = f"{BASE}media/{stem}"
+    cmd = f"python3 examples/{script}"
+    return (f'<figure class="video-card{" big" if big else ""}"><video controls muted loop playsinline preload="none" '
+            f'poster="{src}.jpg" width="960" height="540"><source src="{src}.mp4" type="video/mp4"></video>'
+            f'<figcaption><h3>{E(title)}</h3><p>{E(body)}</p><p class="ex-run"><code>{E(cmd)}</code>'
+            f'<a href="{REPO}/blob/main/examples/{quote(script, safe="")}">{E(t3["source"])} →</a></p></figcaption></figure>')
+
+
+def hil_diagram(t3):
+    def box(x, title, items, cls):
+        rows = "".join(f'<text x="{x + 24}" y="{120 + 34 * i}" class="d-item">• {E(v)}</text>' for i, v in enumerate(items))
+        return (f'<rect x="{x}" y="40" width="330" height="230" rx="16" class="d-box {cls}"/>'
+                f'<text x="{x + 24}" y="80" class="d-title">{E(title)}</text>{rows}')
+    return (f'<figure class="hil-diagram"><svg viewBox="0 0 900 300" role="img" aria-label="HIL">'
+            f'<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+            f'<path d="M0 0L10 5L0 10z" class="d-head"/></marker></defs>'
+            f'{box(20, t3["diagram_pc"], t3["diagram_pc_items"], "pc")}{box(550, t3["diagram_board"], t3["diagram_board_items"], "board")}'
+            f'<line x1="360" y1="125" x2="540" y2="125" class="d-line" marker-end="url(#arr)"/>'
+            f'<text x="450" y="112" class="d-label">SENSOR(k)</text>'
+            f'<line x1="540" y1="185" x2="360" y2="185" class="d-line" marker-end="url(#arr)"/>'
+            f'<text x="450" y="212" class="d-label">COMMAND(k)</text>'
+            f'<text x="450" y="290" class="d-note">{E(t3["diagram_link"])}</text></svg></figure>')
+
+
+def code_tabs(entries, key, t):
+    buttons, panels = [], []
+    for i, (label, value, lang_, title) in enumerate(entries):
+        tid = f"{key}-{i}"
+        buttons.append(f'<button type="button" role="tab" id="tab-{tid}" aria-controls="panel-{tid}" '
+                       f'aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">{E(label)}</button>')
+        panels.append(f'<div role="tabpanel" id="panel-{tid}" aria-labelledby="tab-{tid}"{"" if i == 0 else " hidden"}>'
+                      f'{code(value, lang_, title, t)}</div>')
+    return f'<div class="tabs" data-tabs><div role="tablist">{"".join(buttons)}</div>{"".join(panels)}</div>'
+
+
+def physics3d(lang):
+    t, t3 = UI[lang], C3.T[lang]
+    hero_title, hero_body = t3["videos"][C3.VIDEOS[0][0]]
+    hero = (f'<section class="hero hero-3d"><div class="wrap hero-grid"><div class="hero-copy"><p class="kicker">{E(t3["kicker"])}</p>'
+            f'<h1>{E(t3["title"])}</h1><p class="lead">{E(t3["lead"])}</p>'
+            f'<div class="actions"><a class="btn primary" href="#start">{E(t3["cta_start"])}</a>'
+            f'<a class="btn" href="#flash">{E(t3["cta_flash"])}</a><a class="btn ghost" href="#videos">{E(t3["cta_examples"])}</a></div>'
+            f'<p class="chips"><span class="chip">MuJoCo 3</span><span class="chip">ESP32 · STM32 · Arduino · RP2040</span>'
+            f'<span class="chip">Raspberry Pi · Jetson</span><span class="chip">Linux · macOS</span></p></div>'
+            f'<figure class="hero-visual"><div class="window"><div class="window-bar"><span></span><span></span><span></span>'
+            f'<b>{E(hero_title)}</b></div><video autoplay muted loop playsinline preload="metadata" poster="{BASE}media/{C3.VIDEOS[0][0]}.jpg" '
+            f'width="960" height="540"><source src="{BASE}media/{C3.VIDEOS[0][0]}.mp4" type="video/mp4"></video></div>'
+            f'<figcaption class="muted small">{E(t3["hero_caption"])}</figcaption></figure></div></section>')
+    features = "".join(f'<div class="feature">{icon(ic)}<h3>{E(a)}</h3><p>{E(b)}</p></div>' for ic, a, b in t3["features"])
+    names = {p: p for p, _, _ in C3.ROBOTS}
+    robots = "".join(
+        f'<figure class="robot-card"><img src="{BASE}media/robot-{p}.jpg" width="640" height="400" loading="lazy" alt="{E(p)}">'
+        f'<figcaption><b>{E(names[p])}</b><span>{n} {E(t3["joints"])} · {m:g} {E(t3["mass"])}</span></figcaption></figure>'
+        for p, n, m in C3.ROBOTS)
+    videos = "".join(video_card(stem, script, *t3["videos"][stem], t3, lang) for stem, script in C3.VIDEOS[1:])
+    arch = "".join(f'<li><span class="num">{i + 1}</span><h3>{E(a)}</h3><p>{E(b)}</p></li>' for i, (a, b) in enumerate(t3["arch_steps"]))
+    head = "".join(f"<th scope=\"col\">{E(h)}</th>" for h in t3["boards_head"])
+    rows = "".join("<tr>" + "".join(f"<td>{E(c) if k != 1 else '<code>' + E(c) + '</code>'}</td>" for k, c in enumerate(r)) + "</tr>"
+                   for r in C3.BOARDS)
+    apps = "".join(f'<li><code>{E(a)}</code><span>{E(b)}</span></li>' for a, b in t3["apps"])
+    flash = code_tabs([(C3.FLASH[k][0], C3.flash_cmd(k, C3.FLASH_APPS[k]), "bash", "terminal") for k in C3.FLASH], "flash", t)
+    blocks = [
+        code_tabs([(t3["tab_unix"], C3.INSTALL_UNIX, "bash", "terminal"), (t3["tab_win"], C3.INSTALL_WIN, "bash", "PowerShell")], "inst", t),
+        code(C3.RUN_3D, "bash", "terminal", t),
+        code(C3.VIRTUAL_MCU, "bash", "terminal", t),
+        f'<div id="flash">{flash}</div>',
+        code(C3.RUN_BOARD, "bash", "terminal", t),
+        code_tabs([("C · firmware", C3.USER_C, "c", "hil/firmware/src/main.cpp"),
+                   ("Python · SBC", C3.USER_PY, "python", "hil/sbc/vbhil_client.py")], "user", t),
+    ]
+    steps = "".join(f'<li><h3>{E(a)}</h3><p>{E(b)}</p>{blk}</li>' for (a, b), blk in zip(t3["steps"], blocks))
+    trouble = "".join(f"<tr><td>{E(a)}</td><td>{inline(b)}</td></tr>" for a, b in t3["trouble"])
+    th = "".join(f"<th scope=\"col\">{E(h)}</th>" for h in t3["trouble_head"])
+    return hero + f"""
+<section id="physics" class="band"><div class="wrap"><div class="section-head"><h2>{E(t3['features_title'])}</h2><p>{E(t3['features_body'])}</p></div>
+<div class="feature-grid">{features}</div></div></section>
+<section id="robots"><div class="wrap"><div class="section-head"><h2>{E(t3['robots_title'])}</h2><p>{E(t3['robots_body'])}</p></div>
+<div class="robot-grid">{robots}</div></div></section>
+<section id="videos" class="band"><div class="wrap"><div class="section-head"><h2>{E(t3['videos_title'])}</h2><p>{E(t3['videos_body'])}</p></div>
+<div class="video-grid">{videos}</div></div></section>
+<section id="hil"><div class="wrap"><div class="section-head"><h2>{E(t3['arch_title'])}</h2><p>{E(t3['arch_body'])}</p></div>
+{hil_diagram(t3)}<ol class="flow flow-5">{arch}</ol></div></section>
+<section id="boards" class="band"><div class="wrap"><div class="section-head"><h2>{E(t3['boards_title'])}</h2><p>{E(t3['boards_body'])}</p></div>
+<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>
+<h3 class="sub-head">{E(t3['apps_title'])}</h3><p class="muted">{E(t3['apps_body'])}</p><ul class="app-list">{apps}</ul></div></section>
+<section id="start"><div class="wrap"><div class="section-head"><h2>{E(t3['guide_title'])}</h2><p>{E(t3['guide_body'])}</p></div>
+<ol class="guide-steps">{steps}</ol></div></section>
+<section id="api-3d" class="band"><div class="wrap"><div class="section-head"><h2>{E(t3['code_title'])}</h2><p>{E(t3['code_body'])}</p></div>
+{code_tabs([("HIL + 3D", C3.HOST_PY, "python", "host.py"), ("Video", C3.RENDER_PY, "python", "record.py")], "api3d", t)}</div></section>
+<section id="trouble"><div class="wrap"><div class="section-head"><h2>{E(t3['trouble_title'])}</h2></div>
+<div class="table-wrap"><table><thead><tr>{th}</tr></thead><tbody>{trouble}</tbody></table></div></div></section>
+<section class="cta-band"><div class="wrap cta-inner"><div><h2>{E(t3['cta_title'])}</h2><p>{E(t3['cta_body'])}</p></div>
+<div class="actions"><a class="btn primary" href="{REPO}/tree/main/hil">{E(t3['cta_repo'])}</a>
+<a class="btn" href="{REPO}/blob/main/hil/PROTOCOL.md">{E(t3['cta_protocol'])}</a></div></div></section>"""
 
 
 def render_block(block, lang):
@@ -527,12 +638,18 @@ def build():
     (OUT / "profiles.json").write_text(json.dumps(profs, ensure_ascii=False, indent=2), encoding="utf-8")
     for asset in ASSETS:
         shutil.copyfile(SITE / asset, OUT / asset)
+    (OUT / "media").mkdir()
+    for media in sorted(MEDIA.iterdir()):
+        if media.suffix in (".mp4", ".jpg") and media.is_file() and not media.is_symlink():
+            shutil.copyfile(media, OUT / "media" / media.name)
     sim_scripts = ("app.js", "sim.js")
     for lang in LANGS:
         t = UI[lang]
         pages = {
             "home": (home(lang, items, profs), "VBrobot Community", t["tagline"], profs, sim_scripts),
             "simulator": (simulator(lang, profs), f"{t['sim_title']} — VBrobot Community", t["sim_body"], profs, sim_scripts),
+            "physics": (physics3d(lang), f"{C3.T[lang]['nav']} — {C3.T[lang]['home_title']} — VBrobot Community",
+                        C3.T[lang]["lead"], None, ("app.js",)),
             "docs": (docs(lang), f"{t['docs_title']} — VBrobot Community", t["docs_body"], None, ("app.js",)),
             "examples": (examples(lang, profs), f"{t['ex_title']} — VBrobot Community", t["ex_body"], None, ("app.js",)),
             "api": (api(lang), f"{t['api_title']} — VBrobot Community", t["api_body"], None, ("app.js",)),

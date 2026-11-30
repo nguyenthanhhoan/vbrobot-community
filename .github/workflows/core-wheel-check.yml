@@ -48,7 +48,7 @@ jobs:
               "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > "candidate/$name"
           done
           ls -l candidate
-      - run: python -m pip install ./sdk mujoco==3.3.7
+      - run: python -m pip install ./sdk mujoco==3.3.7 pillow imageio imageio-ffmpeg
       - name: Build the HIL virtual MCU
         if: hashFiles('hil/CMakeLists.txt') != ''
         shell: bash

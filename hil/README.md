@@ -25,10 +25,44 @@ cho bo mạch điều khiển theo vòng kín; bo mạch tính lệnh điều kh
 | Path | What |
 |---|---|
 | [`PROTOCOL.md`](PROTOCOL.md) | wire protocol v1: COBS + CRC-32C frames, messages, session and lockstep rules, link budget |
-| [`c/`](c) | C99 library (no heap, AVR → Linux): `vbhil.h` codec, `vbhil_device.h` device state machine + reference controller, unit tests, golden vectors |
+| [`c/`](c) | C99 library (no heap, AVR → Linux): `vbhil.h` codec, `vbhil_device.h` device state machine, `vbhil_apps.h` sample controllers, unit tests, golden vectors |
 | [`virtual_mcu/`](virtual_mcu) | the same C code as a PC program on stdin/stdout — HIL in CI without hardware (with fault injection) |
 | [`firmware/`](firmware) | PlatformIO project for ESP32 (`esp32dev`), STM32 (`nucleo_f446re`), Arduino Mega / Uno (AVR), Raspberry Pi Pico (RP2040) |
 | [`sbc/vbhil_client.py`](sbc/vbhil_client.py) | device client for Raspberry Pi / Jetson (Python, stdlib): UDP, TCP, serial or stdio |
+
+Step-by-step guide with videos (VI / EN) / Hướng dẫn từng bước có video:
+**https://nguyenthanhhoan.github.io/vbrobot-community/vi/3d/**
+
+## Sample controllers / Bộ điều khiển mẫu
+
+The same C99 code ([`c/vbhil_apps.c`](c/vbhil_apps.c)) runs on the microcontroller, the
+virtual MCU (`--app NAME`) and the SBC client (`--app NAME`; Python mirror):
+
+| App | Robot · mode | What it does |
+|---|---|---|
+| `sine` (default) | any · any | smooth per-joint sine around the start pose |
+| `crawl` | quadruped (12 joints) · position | stands up, sways and crawls forward one leg at a time |
+| `drive` | diff-drive base (2 wheels) · velocity | drives a square, heading held on the IMU gyro |
+| `sweep` | 6-axis arm · position | lowers the flange to the floor, sweeps an object aside, returns home |
+
+```bash
+# firmware: choose the controller at build time (the compiler prints "sample controller: crawl")
+PLATFORMIO_BUILD_FLAGS='-DVBHIL_APP=\"crawl\"' pio run -d hil/firmware -e esp32dev -t upload
+# or from Python: flash_firmware("esp32", "hil/firmware", port="/dev/ttyUSB0", app="crawl")
+```
+
+## 3D view / Hiển thị 3D
+
+Examples 44–49 show every robot type in 3D: a video in `vbrobot-3d/` by default,
+`--view` for the live MuJoCo window (`mjpython` on macOS), `--port` / `--udp` for a
+real board. Ví dụ 44–49 hiển thị 3D; `--view` mở cửa sổ 3D trực tiếp, `--port` dùng bo mạch thật.
+
+```bash
+python examples/47_hil_3d_quadruped_crawl.py                                   # virtual MCU, video
+python examples/47_hil_3d_quadruped_crawl.py --port /dev/ttyUSB0 --board esp32 --view
+python examples/48_hil_3d_mobile_square.py --udp 192.168.1.50:9870             # Raspberry Pi running
+                                                                               # vbhil_client.py --udp-listen 9870 --app drive
+```
 
 ## Quick start / Bắt đầu nhanh
 
@@ -71,6 +105,16 @@ run `python3 vbhil_client.py --udp-listen 9870`, connect with
 
 Write your controller in `user_control()` (`firmware/src/main.cpp`) or `control()`
 (`sbc/vbhil_client.py`); the library clamps every command to the configured limits.
+
+### Troubleshooting / Xử lý sự cố
+
+| Symptom | Fix |
+|---|---|
+| macOS: no 3D window | run with `mjpython` (installed with MuJoCo) |
+| headless Linux: OpenGL error | `MUJOCO_GL=egl` (GPU) or `MUJOCO_GL=osmesa` (`apt install libosmesa6`) |
+| board not found / permission denied | Linux: `sudo usermod -aG dialout $USER`, log in again; use a data USB cable |
+| STOP: missed commands / link lost | lower the tick rate or raise the baud rate (see the link budget in PROTOCOL.md) |
+| STOP: following error / overspeed | the command exceeds the motors: smaller amplitude, slower motion |
 
 ## What is simulated / Mô phỏng những gì
 

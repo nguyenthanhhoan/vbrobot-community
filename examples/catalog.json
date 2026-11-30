@@ -699,5 +699,107 @@
       "link budget",
       "42 DOF"
     ]
+  },
+  {
+    "file": "44_3d_robot_gallery.py",
+    "profile": "multi",
+    "title": {
+      "vi": "3D: 7 robot, 5 loại đứng trên sàn vật lý",
+      "en": "3D: seven robots of five types on a physical floor"
+    },
+    "summary": {
+      "vi": "Dựng mô hình vật lý cho cả 7 profile, thả vào thế giới MuJoCo: robot di động phải đứng vững với đủ trọng lượng m·g trên chân; ảnh 3D từng robot hoặc xem trực tiếp với --view.",
+      "en": "Builds the physical model of all seven profiles in the MuJoCo world: floating robots must rest with their full weight m·g on the feet; a 3D image of each robot, or live with --view."
+    },
+    "tags": [
+      "Renderer3D",
+      "3D",
+      "mass"
+    ]
+  },
+  {
+    "file": "45_3d_humanoid_squat_wave.py",
+    "profile": "humanoid-26",
+    "title": {
+      "vi": "3D: robot hình người tự đứng, ngồi xổm và vẫy tay",
+      "en": "3D: free-standing humanoid squats and waves"
+    },
+    "summary": {
+      "vi": "26 khớp, không giá đỡ: hông–gối–cổ chân phối hợp hạ thân 10 cm hai lần, hai chân luôn chịu tải, IMU nghiêng < 8°; rồi giơ tay vẫy và quay đầu. Xuất video 3D.",
+      "en": "26 joints, no stand: hips, knees and ankles lower the pelvis 10 cm twice while both feet stay loaded and the IMU tilt stays < 8°; then the arm waves and the head turns. 3D video."
+    },
+    "tags": [
+      "3D",
+      "balance",
+      "video"
+    ]
+  },
+  {
+    "file": "46_3d_gantry_drawing.py",
+    "profile": "linear-3",
+    "title": {
+      "vi": "3D: gantry 3 trục vẽ hình chữ nhật và đường tròn",
+      "en": "3D: 3-axis gantry draws a rectangle and a circle"
+    },
+    "summary": {
+      "vi": "Đầu công cụ hạ xuống và vẽ theo quỹ đạo trơn trong giới hạn tốc độ trục; sai lệch đo trong vật lý (khối lượng, động cơ, servo) phải < 5 mm.",
+      "en": "The tool lowers and traces smooth paths within the axis speed limits; the error measured in the physics (masses, motors, servos) must stay under 5 mm."
+    },
+    "tags": [
+      "3D",
+      "path tracking",
+      "video"
+    ]
+  },
+  {
+    "file": "47_hil_3d_quadruped_crawl.py",
+    "profile": "quadruped",
+    "title": {
+      "vi": "HIL 3D: dáng bò chạy trên board, robot 4 chân đi trong 3D",
+      "en": "HIL 3D: crawl gait on the board walks the 3D quadruped"
+    },
+    "summary": {
+      "vi": "crawl() trong firmware (MCU ảo, ESP32/STM32/RP2040 với --port, Raspberry Pi với --udp) nhận 12 encoder, IMU, lực chân mỗi 10 ms và trả 12 vị trí; robot đi > 0,5 m không ngã.",
+      "en": "crawl() in the firmware (virtual MCU, ESP32/STM32/RP2040 with --port, Raspberry Pi with --udp) gets 12 encoders, IMU and foot forces every 10 ms and returns 12 targets; the robot walks > 0.5 m."
+    },
+    "tags": [
+      "HilBridge",
+      "gait",
+      "3D"
+    ]
+  },
+  {
+    "file": "48_hil_3d_mobile_square.py",
+    "profile": "mobile",
+    "title": {
+      "vi": "HIL 3D: board lái xe hình vuông chỉ bằng con quay",
+      "en": "HIL 3D: the board drives a square on its gyro alone"
+    },
+    "summary": {
+      "vi": "drive() tích phân tốc độ quay IMU để giữ hướng và quay 90°, điều khiển vận tốc hai bánh; vật lý quyết định trượt bánh — xe phải về điểm xuất phát (< 10 cm).",
+      "en": "drive() integrates the IMU yaw rate to hold heading and turn 90° while commanding both wheel velocities; physics decides the slip — the base must return to its start (< 10 cm)."
+    },
+    "tags": [
+      "HilBridge",
+      "IMU",
+      "3D"
+    ]
+  },
+  {
+    "file": "49_hil_3d_arm_sweep.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "HIL 3D: board điều khiển tay máy gạt hộp trên sàn",
+      "en": "HIL 3D: the board makes the arm sweep a box across the floor"
+    },
+    "summary": {
+      "vi": "sweep() chạy quỹ đạo khớp tính từ giới hạn tốc độ trong CONFIG; hộp 0,5 kg bị đẩy bằng lực tiếp xúc thật > 0,25 m, tay máy về gốc, không STOP.",
+      "en": "sweep() plays joint-space segments timed from the CONFIG speed limits; the 0.5 kg box is pushed by real contact forces > 0.25 m and the arm returns home with no STOP."
+    },
+    "tags": [
+      "HilBridge",
+      "contact",
+      "3D"
+    ]
   }
 ]

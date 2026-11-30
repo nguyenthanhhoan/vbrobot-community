@@ -1,13 +1,13 @@
 # VBrobot integration examples / Ví dụ tích hợp
 
-43 runnable, self-checking examples that integrate the **compiled VBrobot core**
+49 runnable, self-checking examples that integrate the **compiled VBrobot core**
 (`vbrobot-core`, import `vbrobot`) with the open **Community SDK**
 (`vbrobot_community`) for every robot profile, including 26- and 42-DOF full-size humanoids,
-plus physics simulation and hardware-in-the-loop (HIL) controller testing. Simulation only —
+plus 3D physics simulation and hardware-in-the-loop (HIL) controller testing. Simulation only —
 `physical_release_allowed` is always `false`.
 
-43 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
-**Community SDK** mã nguồn mở cho đủ 7 profile robot, gồm robot hình người 26 và 42 bậc, cùng mô phỏng vật lý
+49 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
+**Community SDK** mã nguồn mở cho đủ 7 profile robot, gồm robot hình người 26 và 42 bậc, cùng mô phỏng vật lý 3D
 và thử nghiệm bộ điều khiển phần cứng trong vòng lặp (HIL). Chỉ dùng cho mô phỏng.
 
 ## Run / Chạy
@@ -16,7 +16,7 @@ và thử nghiệm bộ điều khiển phần cứng trong vòng lặp (HIL). C
 python3 -m pip install ./sdk mujoco vbrobot-core==1.2.0 \
   --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.2.0
 python3 examples/01_industrial_pick_and_place.py      # one example
-python3 -m unittest discover -s tests/examples -v      # all 43 (as CI does)
+python3 -m unittest discover -s tests/examples -v      # all 49 (as CI does)
 ```
 
 Every example prints a JSON summary and ends with `RESULT: OK`; a failed
@@ -65,6 +65,24 @@ Pi / Jetson. A real board only swaps the transport; see [`hil/README.md`](../hil
 mô phỏng động cơ/cảm biến/STOP an toàn, và chạy bộ điều khiển trên thiết bị
 (MCU ảo hoặc bo mạch thật ESP32/STM32/Arduino/RP2040, Raspberry Pi/Jetson) trong vòng kín.
 
+### 3D examples (44–49) / Ví dụ 3D
+
+[`view3d.py`](view3d.py) adds the 3D view of the core (`Renderer3D`, `Recorder`,
+`open_viewer`): every 3D example writes a video to `vbrobot-3d/` (`.mp4` with
+`pip install imageio imageio-ffmpeg`, otherwise `.gif` with `pip install pillow`),
+or opens the live 3D window with `--view` (`mjpython` on macOS). The HIL examples
+47–49 run the sample controllers of [`hil/c/vbhil_apps.c`](../hil/c/vbhil_apps.c) on the
+virtual MCU, or on a real board with `--port /dev/ttyUSB0 --board esp32` / `--udp HOST:PORT`.
+
+```bash
+python3 examples/47_hil_3d_quadruped_crawl.py                    # video
+mjpython examples/47_hil_3d_quadruped_crawl.py --view            # live window (macOS)
+python3 examples/47_hil_3d_quadruped_crawl.py --port /dev/ttyUSB0 --board esp32
+```
+
+`view3d.py` thêm hiển thị 3D: mỗi ví dụ xuất video vào `vbrobot-3d/` hoặc mở cửa sổ 3D
+trực tiếp với `--view`; ví dụ 47–49 chạy bộ điều khiển mẫu trên MCU ảo hoặc bo mạch thật.
+
 ## Catalogue / Danh mục
 
 | # | Profile | Example / Ví dụ |
@@ -112,5 +130,11 @@ mô phỏng động cơ/cảm biến/STOP an toàn, và chạy bộ điều khi�
 | [41](41_hil_arm_torque_control.py) | `industrial-6` | HIL: a controller board drives the arm in torque mode — HIL: bo vi xử lý điều khiển mô-men tay máy |
 | [42](42_hil_fault_injection.py) | `industrial-6` | HIL: lossy link and an unplugged controller — HIL: đường truyền nhiễu, rút dây bộ điều khiển |
 | [43](43_hil_humanoid42_test_stand.py) | `humanoid-42` | HIL: 42-joint humanoid on a test stand — HIL: robot hình người 42 khớp trên giá thử |
+| [44](44_3d_robot_gallery.py) | `multi` | 3D: seven robots of five types on a physical floor — 3D: 7 robot, 5 loại đứng trên sàn vật lý |
+| [45](45_3d_humanoid_squat_wave.py) | `humanoid-26` | 3D: free-standing humanoid squats and waves — 3D: robot hình người tự đứng, ngồi xổm và vẫy tay |
+| [46](46_3d_gantry_drawing.py) | `linear-3` | 3D: 3-axis gantry draws a rectangle and a circle — 3D: gantry 3 trục vẽ hình chữ nhật và đường tròn |
+| [47](47_hil_3d_quadruped_crawl.py) | `quadruped` | HIL 3D: crawl gait on the board walks the 3D quadruped — HIL 3D: dáng bò chạy trên board, robot 4 chân đi trong 3D |
+| [48](48_hil_3d_mobile_square.py) | `mobile` | HIL 3D: the board drives a square on its gyro alone — HIL 3D: board lái xe hình vuông chỉ bằng con quay |
+| [49](49_hil_3d_arm_sweep.py) | `industrial-6` | HIL 3D: the board makes the arm sweep a box across the floor — HIL 3D: board điều khiển tay máy gạt hộp trên sàn |
 
 Machine-readable catalogue: [`catalog.json`](catalog.json) (used by the website).

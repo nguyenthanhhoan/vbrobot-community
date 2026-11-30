@@ -9,7 +9,7 @@ else()
   add_compile_options(-Wall -Wextra -Wpedantic -Werror -Wconversion -Wno-sign-conversion)
 endif()
 
-add_library(vbhil STATIC c/vbhil.c c/vbhil_device.c)
+add_library(vbhil STATIC c/vbhil.c c/vbhil_device.c c/vbhil_apps.c)
 target_include_directories(vbhil PUBLIC c)
 if(NOT MSVC)
   target_link_libraries(vbhil PUBLIC m)

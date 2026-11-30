@@ -1,10 +1,11 @@
 /*
- * Virtual MCU -- runs the device-side HIL code (vbhil_device.c + the reference
- * controller) on a PC, talking the wire protocol over stdin/stdout. The host
+ * Virtual MCU -- runs the device-side HIL code (vbhil_device.c + a sample
+ * controller from vbhil_apps.c) on a PC, talking the wire protocol over stdin/stdout. The host
  * starts it as a child process, so HIL tests run in CI with no hardware.
  *
- *   virtual_mcu [--board NAME] [--caps MASK] [--drop-every N] [--hang-after N]
+ *   virtual_mcu [--app NAME] [--board NAME] [--caps MASK] [--drop-every N] [--hang-after N]
  *
+ *   --app         sample controller: sine (default), crawl, drive, sweep
  *   --caps        bit mask: 1 position, 2 velocity, 4 torque (default 7)
  *   --drop-every  fault injection: do not answer every N-th SENSOR
  *   --hang-after  fault injection: stop answering after N commands
@@ -15,7 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "vbhil_device.h"
+#include "vbhil_apps.h"
 
 #ifdef _WIN32
 #include <fcntl.h>
@@ -31,10 +32,18 @@ static void put(const uint8_t *p, int n) {
 
 int main(int argc, char **argv) {
     const char *board = "virtual-mcu";
+    int app_id = VBHIL_APP_SINE;
     unsigned caps = VBHIL_CAP_POSITION | VBHIL_CAP_VELOCITY | VBHIL_CAP_TORQUE;
     unsigned long drop_every = 0, hang_after = 0;
     for (int i = 1; i + 1 < argc; i += 2) {
         if (!strcmp(argv[i], "--board")) board = argv[i + 1];
+        else if (!strcmp(argv[i], "--app")) {
+            app_id = vbhil_app_from_name(argv[i + 1]);
+            if (app_id < 0) {
+                fprintf(stderr, "unknown app %s (sine, crawl, drive, sweep)\n", argv[i + 1]);
+                return 2;
+            }
+        }
         else if (!strcmp(argv[i], "--caps")) caps = (unsigned)strtoul(argv[i + 1], NULL, 0);
         else if (!strcmp(argv[i], "--drop-every")) drop_every = strtoul(argv[i + 1], NULL, 0);
         else if (!strcmp(argv[i], "--hang-after")) hang_after = strtoul(argv[i + 1], NULL, 0);
@@ -48,9 +57,9 @@ int main(int argc, char **argv) {
     _setmode(_fileno(stdout), _O_BINARY);
 #endif
     static vbhil_device dev;
-    static vbhil_demo demo;
-    vbhil_demo_init(&demo);
-    vbhil_device_init(&dev, board, (1u << 16) | (0u << 8) | 0u, (uint16_t)caps, vbhil_demo_control, &demo);
+    static vbhil_app app;
+    vbhil_app_init(&app, app_id);
+    vbhil_device_init(&dev, board, (1u << 16) | (0u << 8) | 0u, (uint16_t)caps, vbhil_app_control, &app);
     put(dev.out, vbhil_device_hello(&dev));
 
     unsigned long sensors = 0;

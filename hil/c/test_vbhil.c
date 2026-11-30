@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "vbhil_apps.h"
 #include "vbhil_device.h"
 
 static int failures = 0;
@@ -219,6 +220,84 @@ static void test_device(void) {
     CHECK(feed(&d, &s, &reply) == 1 && reply.u.command.value[0] == c.u.config.max[0]);
 }
 
+static void app_config(vbhil_config *c, uint8_t n, uint8_t mode, float lim, float vmax) {
+    memset(c, 0, sizeof *c);
+    c->n_joints = n;
+    c->mode = mode;
+    c->period_us = 10000;
+    for (unsigned j = 0; j < n; ++j) {
+        c->min[j] = -lim;
+        c->max[j] = lim;
+        c->max_velocity[j] = vmax;
+        c->max_effort[j] = 10.0f;
+    }
+}
+
+static void test_apps(void) {
+    CHECK(vbhil_app_from_name("crawl") == VBHIL_APP_CRAWL && vbhil_app_from_name("nope") == -1);
+    CHECK(!strcmp(vbhil_app_name(VBHIL_APP_SWEEP), "sweep"));
+    static vbhil_app app;
+    vbhil_config cfg;
+    vbhil_sensor s;
+    vbhil_command cmd;
+    memset(&s, 0, sizeof s);
+    memset(&cmd, 0, sizeof cmd);
+
+    /* crawl: 12 joints, position; stands up to (0, -0.6, 1.2) and then moves the legs */
+    app_config(&cfg, 12, VBHIL_POSITION, 1.5f, 0.8f);
+    vbhil_app_init(&app, VBHIL_APP_CRAWL);
+    float lo = 9.0f, hi = -9.0f;
+    for (uint32_t k = 0; k < 1000; ++k) {
+        s.tick = k;
+        vbhil_app_control(&app, &cfg, &s, &cmd);
+        for (unsigned j = 0; j < 12; ++j) CHECK(isfinite(cmd.value[j]) && fabsf(cmd.value[j]) < 1.5f);
+        if (k == 340) CHECK(fabsf(cmd.value[1] + 0.6f) < 1e-3f && fabsf(cmd.value[2] - 1.2f) < 1e-3f);
+        if (k > 400) {
+            if (cmd.value[1] < lo) lo = cmd.value[1];
+            if (cmd.value[1] > hi) hi = cmd.value[1];
+        }
+    }
+    CHECK(hi - lo > 0.3f);
+
+    /* a controller that does not fit the CONFIG holds the start pose */
+    app_config(&cfg, 6, VBHIL_POSITION, 3.0f, 1.0f);
+    vbhil_app_init(&app, VBHIL_APP_CRAWL);
+    s.tick = 0;
+    s.position[3] = 0.25f;
+    vbhil_app_control(&app, &cfg, &s, &cmd);
+    CHECK(cmd.value[3] == 0.25f);
+    s.position[3] = 0.0f;
+
+    /* drive: straight, then a gyro-closed 90 degree left turn */
+    app_config(&cfg, 2, VBHIL_VELOCITY, 100.0f, 2.0f);
+    vbhil_app_init(&app, VBHIL_APP_DRIVE);
+    int turned = 0;
+    for (uint32_t k = 0; k < 1200; ++k) {
+        s.tick = k;
+        vbhil_app_control(&app, &cfg, &s, &cmd);
+        if (k == 150) CHECK(cmd.value[0] > 1.5f && cmd.value[1] > 1.5f);
+        s.gyro[2] = 0.21f * (cmd.value[1] - cmd.value[0]); /* ideal unicycle: r / track */
+        if (app.seg == 2 && !turned) {
+            turned = 1;
+            CHECK(fabsf(app.yaw - 1.5708f) < 0.05f);
+        }
+    }
+    CHECK(turned);
+    s.gyro[2] = 0.0f;
+
+    /* sweep: reaches its first waypoint, ends at home */
+    app_config(&cfg, 6, VBHIL_POSITION, 3.0f, 1.0f);
+    vbhil_app_init(&app, VBHIL_APP_SWEEP);
+    float first = 0.0f;
+    for (uint32_t k = 0; k < 2000; ++k) {
+        s.tick = k;
+        vbhil_app_control(&app, &cfg, &s, &cmd);
+        if (app.wp == 1 && first == 0.0f) first = cmd.value[0];
+    }
+    CHECK(fabsf(first + 0.70f) < 1e-3f);
+    for (unsigned j = 0; j < 6; ++j) CHECK(fabsf(cmd.value[j]) < 1e-4f);
+}
+
 int main(int argc, char **argv) {
     if (argc > 1 && !strcmp(argv[1], "--vectors")) {
         const uint8_t types[] = {VBHIL_HELLO, VBHIL_CONFIG, VBHIL_READY, VBHIL_SENSOR,
@@ -236,6 +315,7 @@ int main(int argc, char **argv) {
     test_roundtrip_and_corruption();
     test_stream();
     test_device();
+    test_apps();
     if (failures) {
         fprintf(stderr, "%d check(s) failed\n", failures);
         return 1;

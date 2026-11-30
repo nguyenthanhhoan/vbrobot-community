@@ -8,3 +8,4 @@ dist/
 site/dist/
 hil/build/
 hil/firmware/.pio/
+vbrobot-3d/

@@ -9,7 +9,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <Arduino.h>
 
-#include "vbhil_device.h"
+#include "vbhil_apps.h"
 
 #ifndef VBHIL_BOARD
 #define VBHIL_BOARD "arduino"
@@ -20,19 +20,24 @@
 #ifndef VBHIL_FW_VERSION
 #define VBHIL_FW_VERSION 0x010000
 #endif
+#ifndef VBHIL_APP
+#define VBHIL_APP "sine" // sample controller: sine, crawl, drive or sweep (see vbhil_apps.h)
+#endif
+#pragma message("VBrobot HIL firmware, sample controller: " VBHIL_APP)
 #ifndef LED_BUILTIN
 #define LED_BUILTIN 2
 #endif
 
 static vbhil_device dev;
-static vbhil_demo demo;
+static vbhil_app app;
 
 // Your controller goes here: read sensor->position[j], velocity[j], effort[j],
 // gyro/accel and contact[], write cmd->value[j] in the configured mode
 // (cfg->mode: VBHIL_POSITION rad|m, VBHIL_VELOCITY rad/s|m/s, VBHIL_TORQUE N*m|N).
 // The library clamps every value to the limits from CONFIG before sending.
+// This sample calls the controller chosen with VBHIL_APP; replace it with yours.
 static void user_control(void *user, const vbhil_config *cfg, const vbhil_sensor *sensor, vbhil_command *cmd) {
-    vbhil_demo_control(user, cfg, sensor, cmd);
+    vbhil_app_control(user, cfg, sensor, cmd);
 }
 
 static void send(int n) {
@@ -42,9 +47,10 @@ static void send(int n) {
 void setup() {
     Serial.begin(VBHIL_BAUD);
     pinMode(LED_BUILTIN, OUTPUT);
-    vbhil_demo_init(&demo);
+    int id = vbhil_app_from_name(VBHIL_APP);
+    vbhil_app_init(&app, id < 0 ? VBHIL_APP_SINE : id);
     vbhil_device_init(&dev, VBHIL_BOARD, VBHIL_FW_VERSION, VBHIL_CAP_POSITION | VBHIL_CAP_VELOCITY | VBHIL_CAP_TORQUE,
-                      user_control, &demo);
+                      user_control, &app);
 }
 
 void loop() {
