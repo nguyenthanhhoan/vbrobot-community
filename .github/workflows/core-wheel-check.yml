@@ -11,7 +11,7 @@ on:
         required: true
       runner:
         description: Runner label of the target platform
-        default: macos-14
+        default: macos-15
         required: true
 permissions:
   contents: write   # reading draft releases requires write access
