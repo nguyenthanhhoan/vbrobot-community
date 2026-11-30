@@ -58,6 +58,18 @@
     search.addEventListener("input", filter); cap.addEventListener("change", filter);
   }
 
+  // Example catalogue filter (examples page).
+  const exSearch = $("#ex-search"), exProfile = $("#ex-profile"), exCount = $("#ex-count");
+  if (exSearch && exProfile) {
+    const cards = $$("[data-example]");
+    const filter = () => {
+      const q = exSearch.value.trim().toLowerCase(), p = exProfile.value; let shown = 0;
+      cards.forEach(x => { const ok = x.textContent.toLowerCase().includes(q) && (!p || x.dataset.example === p); x.hidden = !ok; shown += ok ? 1 : 0; });
+      if (exCount) exCount.textContent = `${shown} / ${cards.length}`;
+    };
+    exSearch.addEventListener("input", filter); exProfile.addEventListener("change", filter);
+  }
+
   // Docs table of contents: highlight the section in view.
   const links = $$(".toc a[href^='#']");
   if (links.length && "IntersectionObserver" in window) {

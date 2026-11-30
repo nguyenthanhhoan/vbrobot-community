@@ -1,0 +1,482 @@
+[
+  {
+    "file": "01_industrial_pick_and_place.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "Gắp–đặt và đo thời gian chu kỳ",
+      "en": "Pick-and-place with cycle time"
+    },
+    "summary": {
+      "vi": "Chu trình gắp chi tiết từ băng tải sang khay, chậm khi tiếp cận, nhanh khi di chuyển tự do; báo cáo thời gian chu kỳ và năng suất.",
+      "en": "Conveyor-to-tray cycle, slow near the part and fast in free space; reports cycle time and throughput."
+    },
+    "tags": [
+      "Cell.move_to",
+      "Fleet.submit"
+    ]
+  },
+  {
+    "file": "02_industrial_welding_weave.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "Hàn đường với dao động weave, xuất CSV",
+      "en": "Welding seam with weave, CSV log"
+    },
+    "summary": {
+      "vi": "Mỏ hàn chạy dọc đường hàn kèm dao động hình sin; bám quỹ đạo từng bước, đo sai số bám và ghi CSV.",
+      "en": "Torch travels along a seam with a sinusoidal weave; step-by-step tracking, error metric and CSV export."
+    },
+    "tags": [
+      "Cell.follow",
+      "csv"
+    ]
+  },
+  {
+    "file": "03_industrial_teach_and_replay.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "Dạy điểm (teach) và phát lại chương trình",
+      "en": "Teach points and replay a program"
+    },
+    "summary": {
+      "vi": "Chạy jog để dạy điểm, lưu chương trình JSON, kiểm tra giới hạn bằng Device của vbrobot-core rồi phát lại.",
+      "en": "Jog to teach points, save the program as JSON, validate against the vbrobot-core Device limits, then replay."
+    },
+    "tags": [
+      "Registry.get",
+      "Device.joints"
+    ]
+  },
+  {
+    "file": "04_industrial_safety_zone.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "Vùng cấm và cổng giới hạn của lõi",
+      "en": "Keep-out zone plus the core limit gate"
+    },
+    "summary": {
+      "vi": "Ứng dụng kiểm tra vùng cấm trong không gian khớp và tìm đường vòng; lệnh vượt giới hạn bị lõi từ chối và chốt STOP.",
+      "en": "App-level keep-out zone with rerouting; a command beyond the joint limit is rejected by the core and latches STOP."
+    },
+    "tags": [
+      "Fleet.submit",
+      "STOP latch"
+    ]
+  },
+  {
+    "file": "05_industrial_machine_tending.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "Phục vụ máy CNC và báo cáo KPI ca",
+      "en": "CNC machine tending with shift KPIs"
+    },
+    "summary": {
+      "vi": "Nạp phôi, chờ máy gia công, lấy thành phẩm; tính mức sử dụng robot và số chi tiết/giờ.",
+      "en": "Load raw part, wait for machining, unload; computes robot utilisation and parts per hour."
+    },
+    "tags": [
+      "Cell.hold",
+      "KPI"
+    ]
+  },
+  {
+    "file": "06_industrial_inspection_scan.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "Kiểm tra bằng camera tại các tư thế",
+      "en": "Camera inspection poses"
+    },
+    "summary": {
+      "vi": "Đưa camera tới từng tư thế kiểm tra, dừng chụp, đánh giá đạt/không đạt theo dung sai.",
+      "en": "Carry a camera to inspection poses, dwell, capture and judge pass/fail against a tolerance."
+    },
+    "tags": [
+      "Cell.move_to",
+      "QA"
+    ]
+  },
+  {
+    "file": "07_linear_gantry_pick_place.py",
+    "profile": "linear-3",
+    "title": {
+      "vi": "Gantry gắp–đặt với độ cao Z an toàn",
+      "en": "Gantry pick-and-place with safe Z"
+    },
+    "summary": {
+      "vi": "Luôn nâng Z lên độ cao an toàn trước khi chạy XY; ví dụ tự kiểm tra quy tắc này ở mọi bước.",
+      "en": "Always lift Z to a safe height before XY travel; the example verifies the rule at every step."
+    },
+    "tags": [
+      "Cell.move_to",
+      "on_tick"
+    ]
+  },
+  {
+    "file": "08_linear_palletizing.py",
+    "profile": "linear-3",
+    "title": {
+      "vi": "Xếp pallet theo lưới và lớp",
+      "en": "Grid palletizing, layer by layer"
+    },
+    "summary": {
+      "vi": "Sinh mẫu xếp hàng × cột × lớp từ tham số dòng lệnh, xếp từng hộp và kiểm tra không trùng ô.",
+      "en": "Generates a rows × cols × layers pattern from CLI parameters and stacks every box exactly once."
+    },
+    "tags": [
+      "argparse",
+      "Cell.move_to"
+    ]
+  },
+  {
+    "file": "09_linear_3d_print_layers.py",
+    "profile": "linear-3",
+    "title": {
+      "vi": "Đường chạy in 3D theo lớp",
+      "en": "3D-printer style layered toolpath"
+    },
+    "summary": {
+      "vi": "In ống vuông: mỗi lớp chạy chu vi với tốc độ cấp không đổi rồi tăng Z; đo chiều dài đùn và độ chính xác tốc độ.",
+      "en": "Square tube: constant-feed perimeter per layer, then Z step; reports path length and feed accuracy."
+    },
+    "tags": [
+      "Cell.step",
+      "velocity"
+    ]
+  },
+  {
+    "file": "10_linear_cnc_contour.py",
+    "profile": "linear-3",
+    "title": {
+      "vi": "Nội suy cung tròn CNC và sai số biên dạng",
+      "en": "CNC circular interpolation and contour error"
+    },
+    "summary": {
+      "vi": "Phay đường tròn ở hai tốc độ cấp: trong giới hạn thì bám chính xác, vượt giới hạn trục thì đo được sai số biên dạng.",
+      "en": "Mills a circle at two feeds: exact within axis limits, measurable contour error when axes saturate."
+    },
+    "tags": [
+      "Cell.follow",
+      "saturation"
+    ]
+  },
+  {
+    "file": "11_linear_raster_scan.py",
+    "profile": "linear-3",
+    "title": {
+      "vi": "Quét raster và bản đồ phủ",
+      "en": "Raster scan with coverage map"
+    },
+    "summary": {
+      "vi": "Đầu dò quét kiểu luống cày, gom mẫu vào lưới và in bản đồ phủ ASCII cho bài toán kiểm tra NDT.",
+      "en": "Lawn-mower probe scan binned into a grid with an ASCII coverage map, as in NDT inspection."
+    },
+    "tags": [
+      "on_tick",
+      "coverage"
+    ]
+  },
+  {
+    "file": "12_mobile_odometry_square.py",
+    "profile": "mobile",
+    "title": {
+      "vi": "Chạy hình vuông và kiểm tra odometry",
+      "en": "Odometry square test"
+    },
+    "summary": {
+      "vi": "Bài nghiệm thu AGV: chạy vuông 1 m (thẳng, quay 90° tại chỗ) và kiểm tra odometry khép kín về điểm đầu.",
+      "en": "AGV commissioning: drive a 1 m square and check that wheel odometry closes at the start pose."
+    },
+    "tags": [
+      "DiffDrive",
+      "odometry"
+    ]
+  },
+  {
+    "file": "13_mobile_waypoint_navigation.py",
+    "profile": "mobile",
+    "title": {
+      "vi": "Điều hướng qua các điểm mốc",
+      "en": "Waypoint navigation"
+    },
+    "summary": {
+      "vi": "Bộ điều khiển go-to-goal vòng kín qua danh sách điểm, giới hạn tốc độ bánh theo profile.",
+      "en": "Closed-loop go-to-goal controller through waypoints, wheel speeds scaled to the profile limit."
+    },
+    "tags": [
+      "DiffDrive",
+      "control loop"
+    ]
+  },
+  {
+    "file": "14_mobile_line_following.py",
+    "profile": "mobile",
+    "title": {
+      "vi": "Dò line PD và tự quét hệ số",
+      "en": "PD line follower with gain sweep"
+    },
+    "summary": {
+      "vi": "Cảm biến line mô phỏng, bộ PD lái; quét nhiều cặp (kp, kd), so sánh RMS và chọn hệ số tốt nhất.",
+      "en": "Simulated line sensor and PD steering; sweeps (kp, kd), compares RMS error and keeps the best."
+    },
+    "tags": [
+      "tuning",
+      "evaluation"
+    ]
+  },
+  {
+    "file": "15_mobile_warehouse_delivery.py",
+    "profile": "mobile",
+    "title": {
+      "vi": "Giao hàng trong kho",
+      "en": "Warehouse order delivery"
+    },
+    "summary": {
+      "vi": "Nhận đơn (lấy → trả), chọn trạm gần nhất, chạy tới và dừng bốc hàng; báo thời gian giao từng đơn.",
+      "en": "Orders (pick → drop), nearest-station routing, docking and dwell; reports delivery time per order."
+    },
+    "tags": [
+      "DiffDrive",
+      "routing"
+    ]
+  },
+  {
+    "file": "16_mobile_obstacle_stop.py",
+    "profile": "mobile",
+    "title": {
+      "vi": "Giảm tốc và dừng khẩn khi gặp vật cản",
+      "en": "Slow-down and e-stop on obstacles"
+    },
+    "summary": {
+      "vi": "Giảm tốc trong vùng cảnh báo, dừng trước vật cản; khi có người lọt vùng bảo vệ thì chốt STOP qua vbrobot-core.",
+      "en": "Ramps down in the warning field and stops before obstacles; an intrusion latches STOP through vbrobot-core."
+    },
+    "tags": [
+      "Fleet.stop",
+      "safety"
+    ]
+  },
+  {
+    "file": "17_quadruped_stand_sit.py",
+    "profile": "quadruped",
+    "title": {
+      "vi": "Chuỗi tư thế nằm–đứng–ngồi",
+      "en": "Lie / stand / sit posture sequence"
+    },
+    "summary": {
+      "vi": "Quy trình khởi động/tắt của robot bốn chân: 12 khớp cùng tới mỗi tư thế; chuỗi tư thế là dữ liệu.",
+      "en": "Start-up/shut-down routine: all 12 joints arrive together at each posture; the sequence is data."
+    },
+    "tags": [
+      "Cell.move_to",
+      "postures"
+    ]
+  },
+  {
+    "file": "18_quadruped_trot_gait.py",
+    "profile": "quadruped",
+    "title": {
+      "vi": "Dáng đi trot (cặp chân chéo)",
+      "en": "Trot gait (diagonal pairs)"
+    },
+    "summary": {
+      "vi": "Bộ sinh nhịp cho dáng trot; kiểm tra đối xứng chéo và quỹ đạo không vượt giới hạn tốc độ.",
+      "en": "Pattern generator for the trot; checks diagonal symmetry and that the gait stays within velocity limits."
+    },
+    "tags": [
+      "Cell.follow",
+      "gait"
+    ]
+  },
+  {
+    "file": "19_quadruped_crawl_gait.py",
+    "profile": "quadruped",
+    "title": {
+      "vi": "Dáng bò ổn định tĩnh",
+      "en": "Statically stable crawl gait"
+    },
+    "summary": {
+      "vi": "Nhấc từng chân theo thứ tự FL, RR, FR, RL; kiểm tra ở mọi bước luôn chỉ có tối đa một chân nhấc.",
+      "en": "Legs swing one by one (FL, RR, FR, RL); verifies at every step that at most one foot is in the air."
+    },
+    "tags": [
+      "keyframes",
+      "stability"
+    ]
+  },
+  {
+    "file": "20_quadruped_slope_balance.py",
+    "profile": "quadruped",
+    "title": {
+      "vi": "Cân bằng thân trên dốc",
+      "en": "Level the body on a slope"
+    },
+    "summary": {
+      "vi": "IMU ảo đo góc nghiêng thân, bộ điều khiển P chỉnh đùi trước/sau ngược chiều tới khi thân cân bằng.",
+      "en": "A virtual IMU measures body pitch; a P-controller adjusts front/rear thighs until the body is level."
+    },
+    "tags": [
+      "Cell.step",
+      "feedback"
+    ]
+  },
+  {
+    "file": "21_humanoid_wave.py",
+    "profile": "humanoid",
+    "title": {
+      "vi": "Chào hỏi: quay đầu, giơ tay, vẫy",
+      "en": "Greeting: turn head, raise arm, wave"
+    },
+    "summary": {
+      "vi": "Vẫy tay bằng sóng sin ở khuỷu, giữ dưới giới hạn tốc độ; điều khiển khớp theo tên thay vì chỉ số.",
+      "en": "Sinusoidal elbow wave kept below the velocity limit; joints addressed by name, not index."
+    },
+    "tags": [
+      "Cell.follow",
+      "joint names"
+    ]
+  },
+  {
+    "file": "22_humanoid_squat.py",
+    "profile": "humanoid",
+    "title": {
+      "vi": "Squat giữ thân thẳng",
+      "en": "Squats with an upright torso"
+    },
+    "summary": {
+      "vi": "Hông, gối, cổ chân cùng chuyển động để thân luôn thẳng đứng; tính độ cao hông và độ sâu squat.",
+      "en": "Hip, knee and ankle move together so the torso stays vertical; computes pelvis height and depth."
+    },
+    "tags": [
+      "constraint",
+      "kinematics"
+    ]
+  },
+  {
+    "file": "23_humanoid_walk_in_place.py",
+    "profile": "humanoid",
+    "title": {
+      "vi": "Đi bộ tại chỗ, tay vung ngược",
+      "en": "Walking in place with arm swing"
+    },
+    "summary": {
+      "vi": "Chân luân phiên nâng, tay vung ngược chân cùng bên như người đi bộ; kiểm tra phối hợp ở mọi bước.",
+      "en": "Alternating leg lifts with contralateral arm swing; checks the coordination at every step."
+    },
+    "tags": [
+      "Cell.follow",
+      "gait"
+    ]
+  },
+  {
+    "file": "24_humanoid_gesture_library.py",
+    "profile": "humanoid",
+    "title": {
+      "vi": "Thư viện cử chỉ dạng dữ liệu",
+      "en": "Data-driven gesture library"
+    },
+    "summary": {
+      "vi": "Cử chỉ viết bằng JSON keyframe, được kiểm tra với giới hạn khớp từ Registry trước khi chạy; cử chỉ lỗi bị loại.",
+      "en": "JSON keyframe gestures validated against Registry joint limits before motion; invalid ones are rejected."
+    },
+    "tags": [
+      "Registry.get",
+      "validation"
+    ]
+  },
+  {
+    "file": "25_fleet_mixed_cell.py",
+    "profile": "multi",
+    "title": {
+      "vi": "Ô làm việc AGV + gantry + tay máy",
+      "en": "AGV + gantry + arm work cell"
+    },
+    "summary": {
+      "vi": "Ba robot chung một Fleet của lõi: di chuyển phối hợp cùng tới đích, một lỗi dừng toàn bộ ô.",
+      "en": "Three robots share one core Fleet: coordinated moves arrive together, one fault stops the whole cell."
+    },
+    "tags": [
+      "Fleet",
+      "global STOP"
+    ]
+  },
+  {
+    "file": "26_registry_task_assignment.py",
+    "profile": "multi",
+    "title": {
+      "vi": "Phân công việc theo năng lực (Registry)",
+      "en": "Capability-based task assignment"
+    },
+    "summary": {
+      "vi": "Registry phân tích mô tả thiết bị nghiêm ngặt và chọn robot có đủ năng lực cho từng việc.",
+      "en": "The Registry parses device descriptors strictly and picks robots with the required capabilities."
+    },
+    "tags": [
+      "Registry.candidates",
+      "parse"
+    ]
+  },
+  {
+    "file": "27_watchdog_heartbeat_loss.py",
+    "profile": "multi",
+    "title": {
+      "vi": "Watchdog: trễ mạng và mất heartbeat",
+      "en": "Watchdog: jitter and heartbeat loss"
+    },
+    "summary": {
+      "vi": "Trễ nhỏ được chấp nhận; mất heartbeat quá 100 ms thì lõi chốt STOP và không tự khởi động lại.",
+      "en": "Small jitter is tolerated; losing the heartbeat for 100 ms latches STOP with no automatic restart."
+    },
+    "tags": [
+      "Fleet.heartbeat",
+      "timeout"
+    ]
+  },
+  {
+    "file": "28_telemetry_http_bridge.py",
+    "profile": "multi",
+    "title": {
+      "vi": "Cầu telemetry HTTP cho dashboard",
+      "en": "Telemetry HTTP bridge for dashboards"
+    },
+    "summary": {
+      "vi": "Công bố trạng thái đội robot tại /api/v1/fleet trên localhost và đọc bằng vbrobot.telemetry.TelemetryClient.",
+      "en": "Publishes fleet state at /api/v1/fleet on localhost and reads it with vbrobot.telemetry.TelemetryClient."
+    },
+    "tags": [
+      "TelemetryClient",
+      "HTTP"
+    ]
+  },
+  {
+    "file": "29_kpi_csv_report.py",
+    "profile": "multi",
+    "title": {
+      "vi": "Benchmark KPI và CSV cho mọi profile",
+      "en": "KPI benchmark and CSV for every profile"
+    },
+    "summary": {
+      "vi": "Chạy điểm mốc ngẫu nhiên có seed trên cả 5 profile, ghi CSV, tính thời gian chu kỳ, quãng khớp, mức dùng vận tốc.",
+      "en": "Seeded random waypoints on all 5 profiles, CSV logs, cycle time, joint travel and velocity utilisation."
+    },
+    "tags": [
+      "evaluation",
+      "csv"
+    ]
+  },
+  {
+    "file": "30_regression_tests.py",
+    "profile": "multi",
+    "title": {
+      "vi": "Bộ test hồi quy unittest",
+      "en": "unittest regression suite"
+    },
+    "summary": {
+      "vi": "Kiểm tra bất biến cho mọi profile: tới đích, tất định, lõi chặn vượt giới hạn, watchdog, STOP là cuối cùng.",
+      "en": "Invariants for every profile: targets reached, determinism, core limit rejection, watchdog, final STOP."
+    },
+    "tags": [
+      "unittest",
+      "CI"
+    ]
+  }
+]

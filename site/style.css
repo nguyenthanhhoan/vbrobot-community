@@ -269,3 +269,17 @@ tbody tr:last-child > * { border-bottom: 0; }
 .site-footer nav a { color: var(--ink-2); text-decoration: none; font-size: .9rem; }
 .site-footer nav a:hover { color: var(--brand); }
 @media (max-width: 760px) { .footer-inner { grid-template-columns: 1fr; } }
+
+/* Examples page */
+.flow.flow-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.example h3 { font-family: inherit; font-size: 1.02rem; margin: .55rem 0 .35rem; }
+.example .ex-num { display: inline-grid; place-items: center; min-width: 2.1rem; height: 1.6rem; padding: 0 .4rem; border-radius: 8px; background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand); font: 800 .82rem ui-monospace, Menlo, monospace; }
+.example footer { align-items: center; }
+.example .ex-cmd { font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.source-details { margin-top: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.source-details > summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; }
+.source-details > .code { margin: 0 1rem 1rem; }
+.source-details pre, #ex-featured pre { max-height: 34rem; overflow: auto; }
+@media (max-width: 960px) { .flow.flow-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .flow.flow-5 li::after { display: none; } }
+.example footer a { white-space: nowrap; flex: none; }
+.example .ex-cmd { flex: 1 1 auto; }

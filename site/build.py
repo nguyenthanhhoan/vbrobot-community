@@ -19,7 +19,7 @@ E = html.escape
 ASSETS = ("style.css", "logo.svg", "app.js", "sim.js")
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
        "media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
-PAGES = {"home": "", "simulator": "simulator/", "docs": "docs/", "api": "api/", "contribute": "contribute/"}
+PAGES = {"home": "", "simulator": "simulator/", "docs": "docs/", "examples": "examples/", "api": "api/", "contribute": "contribute/"}
 NL = "\n"
 
 
@@ -51,6 +51,16 @@ def catalog():
         if item["name"] != path.parent.name:
             raise ValueError("Manifest name mismatch")
         items.append(item)
+    return items
+
+
+def examples_catalog():
+    items = json.loads(read_text("examples/catalog.json"))
+    for item in items:
+        if set(item) != {"file", "profile", "title", "summary", "tags"}:
+            raise ValueError("Invalid example entry")
+        if not re.fullmatch(r"[0-9]{2}_[a-z0-9_]+\.py", item["file"]) or not (ROOT / "examples" / item["file"]).is_file():
+            raise ValueError("Missing example " + item["file"])
     return items
 
 
@@ -204,7 +214,7 @@ def page_head(kicker, title, body, extra=""):
 def layout(lang, page, content, title, description, data=None, scripts=("app.js",)):
     t = UI[lang]
     other = "en" if lang == "vi" else "vi"
-    targets = [("simulator", ""), ("docs", ""), ("home", "plugins"), ("api", ""), ("contribute", "")]
+    targets = [("simulator", ""), ("docs", ""), ("examples", ""), ("home", "plugins"), ("api", ""), ("contribute", "")]
     nav = []
     for label, (name, frag) in zip(t["nav"], targets):
         current = ' aria-current="page"' if name == page and not frag else ""
@@ -216,8 +226,8 @@ def layout(lang, page, content, title, description, data=None, scripts=("app.js"
         data_tag = f'<script type="application/json" id="profiles-data">{payload}</script>'
     known = page if page in PAGES else "home"
     alternates = "".join(f'<link rel="alternate" hreflang="{l}" href="{url(l, known)}">' for l in LANGS) if page in PAGES else ""
-    foot_links = [(url(lang, "docs"), t["nav"][1]), (url(lang, "simulator"), t["nav"][0]), (url(lang, "api"), "API"),
-                  (url(lang, "contribute"), t["nav"][4]), (f"{REPO}/discussions", t["discussions"]), (f"{REPO}/issues", "Issues"),
+    foot_links = [(url(lang, "docs"), t["nav"][1]), (url(lang, "examples"), t["nav"][2]), (url(lang, "simulator"), t["nav"][0]),
+                  (url(lang, "api"), "API"), (url(lang, "contribute"), t["nav"][5]), (f"{REPO}/discussions", t["discussions"]), (f"{REPO}/issues", "Issues"),
                   (f"{REPO}/blob/main/SECURITY.md", "Security"), (f"{REPO}/blob/main/CODE_OF_CONDUCT.md", "Code of Conduct"),
                   (f"{REPO}/blob/main/LICENSE", "Apache-2.0")]
     footer_nav = "".join(f'<a href="{h}">{E(l)}</a>' for h, l in foot_links)
@@ -303,6 +313,16 @@ def home(lang, items, profs):
     out.append(f'<section id="features" class="band"><div class="wrap"><div class="section-head"><h2>{E(t["features_title"])}</h2></div>'
                f'<div class="feature-grid">{features}</div></div></section>')
 
+    counts = {}
+    for item in examples_catalog():
+        counts[item["profile"]] = counts.get(item["profile"], 0) + 1
+    titles = {p["name"]: p["title"][lang] for p in profs}
+    chips = "".join(f'<a class="chip" href="{url(lang, "examples", "ex-catalog")}">{E(titles.get(k, t["ex_multi"]))} · {n}</a>'
+                    for k, n in counts.items())
+    out.append(f'<section id="examples-teaser"><div class="wrap split"><div class="section-head"><h2>{E(t["ex_home_title"])}</h2>'
+               f'<p>{E(t["ex_home_body"])}</p><p><a class="btn primary" href="{url(lang, "examples")}">{E(t["ex_home_cta"])} →</a></p></div>'
+               f'<div><p class="chips">{chips}</p>{code("python3 examples/01_industrial_pick_and_place.py", "bash", "terminal", t)}</div></div></section>')
+
     s1, s2, s3 = t["quick_steps"]
     install = tabs_block([("macOS / Linux", INSTALL), ("Windows", INSTALL.replace("python3", "py"))], lang, "qs")
     scaffold = code("vbrobot-community new-plugin my-plugin", "bash", "terminal", t)
@@ -375,6 +395,46 @@ def simulator(lang, profs):
     <ul class="help">{help_items}</ul>
   </aside>
 </div></div></section>"""
+
+
+EX_INSTALL = (f"git clone {REPO}.git && cd vbrobot-community\n"
+              "python3 -m pip install ./sdk vbrobot-core==1.0.0 \\\n"
+              f"  --find-links {REPO}/releases/expanded_assets/core-v1.0.0\n"
+              "python3 examples/01_industrial_pick_and_place.py\n"
+              "python3 -m unittest discover -s tests/examples -v   # all 30, as CI does")
+
+
+def examples(lang, profs):
+    t = UI[lang]
+    items = examples_catalog()
+    titles = {p["name"]: p["title"][lang] for p in profs}
+    steps = "".join(f'<li><span class="num">{i + 1}</span><h3>{E(a)}</h3><p>{E(b)}</p></li>' for i, (a, b) in enumerate(t["ex_how_steps"]))
+    bridge = code(read_text("examples/bridge.py").rstrip("\n"), "python", "examples/bridge.py", t)
+    options = "".join(f'<option value="{E(k)}">{E(titles.get(k, t["ex_multi"]))}</option>'
+                      for k in dict.fromkeys(i["profile"] for i in items))
+    cards = []
+    for item in items:
+        number, label = item["file"][:2], titles.get(item["profile"], t["ex_multi"])
+        tags = "".join(f'<span class="cap">{E(x)}</span>' for x in item["tags"])
+        source = f'{REPO}/blob/main/examples/{quote(item["file"], safe="")}'
+        cards.append(
+            f'<article class="plugin example" id="ex-{number}" data-example="{E(item["profile"])}">'
+            f'<header><span class="ex-num">{number}</span><span class="ver">{E(label)}</span></header>'
+            f'<h3>{E(item["title"][lang])}</h3><p>{E(item["summary"][lang])}</p><p class="caps">{tags}</p>'
+            f'<footer><code class="ex-cmd">examples/{E(item["file"])}</code><a href="{source}">{E(t["source"])} →</a></footer></article>')
+    featured = code(read_text("examples/01_industrial_pick_and_place.py").rstrip("\n"), "python",
+                    "examples/01_industrial_pick_and_place.py", t)
+    return page_head("vbrobot-core · Community SDK · SIL", t["ex_title"], t["ex_body"]) + f"""
+<section id="ex-run"><div class="wrap split"><div class="section-head"><h2>{E(t['ex_run_title'])}</h2><p>{E(t['ex_run_body'])}</p>
+<p class="callout warn">{E(t['safety'])}</p></div><div>{code(EX_INSTALL, "bash", "terminal", t)}</div></div></section>
+<section id="ex-how" class="band"><div class="wrap"><div class="section-head"><h2>{E(t['ex_how_title'])}</h2><p>{E(t['ex_how_body'])}</p></div>
+<ol class="flow flow-5">{steps}</ol><details class="source-details"><summary>{E(t['ex_bridge_show'])}</summary>{bridge}</details></div></section>
+<section id="ex-catalog"><div class="wrap"><div class="section-head"><h2>{E(t['ex_catalog_title'])}</h2></div>
+<div class="filters"><label><span class="sr">{E(t['ex_search'])}</span><input id="ex-search" type="search" placeholder="{E(t['ex_search'])}…" autocomplete="off"></label>
+<label><span class="sr">Profile</span><select id="ex-profile"><option value="">{E(t['ex_all'])}</option>{options}</select></label>
+<span id="ex-count" class="muted" role="status">{len(items)} / {len(items)}</span></div>
+<div class="plugin-grid">{''.join(cards)}</div></div></section>
+<section id="ex-featured" class="band"><div class="wrap"><div class="section-head"><h2>{E(t['ex_featured_title'])}</h2><p>{E(t['ex_featured_body'])}</p></div>{featured}</div></section>"""
 
 
 def render_block(block, lang):
@@ -466,6 +526,7 @@ def build():
             "home": (home(lang, items, profs), "VBrobot Community", t["tagline"], profs, sim_scripts),
             "simulator": (simulator(lang, profs), f"{t['sim_title']} — VBrobot Community", t["sim_body"], profs, sim_scripts),
             "docs": (docs(lang), f"{t['docs_title']} — VBrobot Community", t["docs_body"], None, ("app.js",)),
+            "examples": (examples(lang, profs), f"{t['ex_title']} — VBrobot Community", t["ex_body"], None, ("app.js",)),
             "api": (api(lang), f"{t['api_title']} — VBrobot Community", t["api_body"], None, ("app.js",)),
             "contribute": (contribute(lang), f"{t['contrib_title']} — VBrobot Community", t["contrib_body"], None, ("app.js",)),
         }

@@ -33,6 +33,17 @@ python3 -c "import vbrobot; print(vbrobot.__version__)"
 
 Release & checksums: [core-v1.0.0](https://github.com/nguyenthanhhoan/vbrobot-community/releases/tag/core-v1.0.0). The core is licensed under the **VBrobot Core Binary License 1.0** (VBGroup; free to use, redistribute unmodified, no reverse engineering) — see the release asset `LICENSE-vbrobot-core.txt`. Simulation only.
 
+## Integration examples / Ví dụ tích hợp
+
+[`examples/`](examples/README.md) holds **30 runnable, self-checking examples** that combine the compiled core with the Community SDK on all five robot profiles — pick-and-place, welding, palletizing, 3D printing, CNC contours, AGV navigation, quadruped gaits, humanoid gestures, fleet cells, watchdog, HTTP telemetry, KPI benchmarks and regression tests. CI runs all of them on every change.
+
+[`examples/`](examples/README.md) gồm **30 ví dụ chạy được, tự kiểm tra kết quả**, kết hợp lõi biên dịch với Community SDK trên đủ 5 loại robot. Xem trên web: [Ví dụ / Examples](https://nguyenthanhhoan.github.io/vbrobot-community/vi/examples/).
+
+```sh
+python3 examples/01_industrial_pick_and_place.py
+python3 -m unittest discover -s tests/examples -v
+```
+
 [Website](https://nguyenthanhhoan.github.io/vbrobot-community/) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 License: Apache-2.0 for this repository's source (SDK, plugins, website). The compiled `vbrobot-core` release assets are under the VBrobot Core Binary License 1.0.
