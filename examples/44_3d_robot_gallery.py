@@ -14,7 +14,7 @@ from pathlib import Path
 
 from bridge import check
 from physics_bridge import finish, model, physics
-from view3d import options
+from view3d import no_gl_reason, options
 
 PROFILES = ["industrial-6", "linear-3", "mobile", "quadruped", "humanoid", "humanoid-26", "humanoid-42"]
 G = 9.81
@@ -50,6 +50,8 @@ def main():
                 args.view = False
         if not args.view and not args.no_video:
             try:
+                if no_gl_reason():
+                    raise RuntimeError(no_gl_reason())
                 w, h = (int(v) for v in (args.size or ("960x540" if args.hd else "640x360")).split("x"))
                 with ph.Renderer3D(sim, w, h) as r:
                     row["image"] = ph.save_image(r.frame(), out / f"{profile}.png")

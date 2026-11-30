@@ -18,7 +18,7 @@ permissions:
 jobs:
   check:
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -76,6 +76,13 @@ jobs:
               vbrobot-community test "$plugin" --trust-local --profile "$profile" --ticks 10 --seed 42
             done
           done
+      - name: Headless 3D rendering (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libosmesa6
+          echo "MUJOCO_GL=osmesa" >> "$GITHUB_ENV"
+          echo "VBROBOT_REQUIRE_3D=1" >> "$GITHUB_ENV"
       - name: Run the integration examples against the candidate core
         env:
           VBROBOT_REQUIRE_CORE: "1"

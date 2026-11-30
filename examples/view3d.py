@@ -45,6 +45,19 @@ def options(doc, *, hil=False):
     return p.parse_args()
 
 
+def no_gl_reason():
+    """Why offscreen OpenGL cannot start here, or None.
+
+    On a Linux machine without a display MuJoCo's default (GLFW) backend aborts
+    the whole process, so ask for a headless backend instead of trying it.
+    """
+    if (sys.platform.startswith("linux") and not os.environ.get("MUJOCO_GL")
+            and not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY")):
+        return ("no display: set MUJOCO_GL=egl (GPU) or MUJOCO_GL=osmesa "
+                "(apt install libosmesa6) to render 3D on a headless Linux machine")
+    return None
+
+
 def _default_video(name):
     ext = ".mp4" if importlib.util.find_spec("imageio_ffmpeg") else ".gif"
     return str(Path("vbrobot-3d") / f"{name}{ext}")
@@ -78,6 +91,9 @@ class Show:
             w, h = (int(v) for v in args.size.lower().split("x"))
         fps = args.fps or fps
         try:
+            why = no_gl_reason()
+            if why:
+                raise RuntimeError(why)
             self.recorder = ph.Recorder(sim, fps=fps, width=w, height=h, view=view, zoom=zoom, contacts=contacts)
             self.video = args.video or _default_video(name)
             self.note = f"video {self.video}"
