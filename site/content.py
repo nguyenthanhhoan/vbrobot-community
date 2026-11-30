@@ -20,7 +20,7 @@ UI = {
         "arch_title": "Kiến trúc: lõi đóng, SDK mở",
         "arch_body": "Phần công nghệ cốt lõi được giữ riêng và chỉ phân phối dạng nhị phân đã biên dịch. Mọi thứ người dùng cần để phát triển — giao diện plugin, quyền, profile, telemetry, CLI, công cụ kiểm thử — là mã nguồn mở, đọc và sửa được.",
         "layers": [
-            ("Lõi VBrobot", "Biên dịch · mã đóng", "Gói vbrobot-core: chỉ phát hành wheel nhị phân (hiện có Linux x86_64 và aarch64, Python 3.10–3.12), không công bố mã nguồn, không nằm trong mã của repository cộng đồng."),
+            ("Lõi VBrobot", "Biên dịch · mã đóng", "Gói vbrobot-core: chỉ phát hành wheel nhị phân (hiện có Linux x86_64/aarch64 và macOS Intel, Python 3.10–3.12), không công bố mã nguồn, không nằm trong mã của repository cộng đồng."),
             ("Community SDK", "Mã mở · Apache-2.0", "API plugin, khai báo quyền, profile giả lập, telemetry, sandbox SIL, CLI và bộ kiểm thử — bạn đọc, sửa và mở rộng được."),
             ("Plugin cộng đồng", "Mã mở · do bạn viết", "Thuật toán, công cụ giám sát và bảng điều khiển do cộng đồng đóng góp qua Pull Request và CI."),
         ],
@@ -89,7 +89,7 @@ UI = {
         "arch_title": "Architecture: closed core, open SDK",
         "arch_body": "The core technology is kept private and distributed only as compiled binaries. Everything you need to build — plugin interfaces, capabilities, profiles, telemetry, CLI and test tools — is open source you can read and change.",
         "layers": [
-            ("VBrobot core", "Compiled · closed source", "The vbrobot-core package: binary wheels only (currently Linux x86_64 and aarch64, Python 3.10–3.12); source is not published and is not part of the community repository's code."),
+            ("VBrobot core", "Compiled · closed source", "The vbrobot-core package: binary wheels only (currently Linux x86_64/aarch64 and Intel macOS, Python 3.10–3.12); source is not published and is not part of the community repository's code."),
             ("Community SDK", "Open · Apache-2.0", "Plugin API, capability declarations, simulated profiles, telemetry, SIL sandbox, CLI and test kit — readable and extensible."),
             ("Community plugins", "Open · written by you", "Algorithms, monitors and dashboards contributed by the community through pull requests and CI."),
         ],
@@ -272,8 +272,8 @@ GUIDES = [
         ("p", L("Kiểm tra cài đặt:", "Verify the installation:")),
         ("code", "bash", "vbrobot-community --help\npython3 -c \"from vbrobot_community.profiles import PROFILES; print(list(PROFILES))\"\n# ['industrial-6', 'linear-3', 'mobile', 'quadruped', 'humanoid']"),
         ("h3", L("Cài lõi VBrobot đã biên dịch (vbrobot-core)", "Install the compiled VBrobot core (vbrobot-core)")),
-        ("p", L("Lõi được phát hành riêng dưới dạng wheel nhị phân, không kèm mã nguồn, trên [GitHub Releases](https://github.com/nguyenthanhhoan/vbrobot-community/releases/tag/core-v1.0.0). Hiện có Linux x86_64 và aarch64 (ARM64, ví dụ Raspberry Pi 64-bit, Jetson) với Python 3.10–3.12; pip tự chọn đúng wheel. macOS và Windows sẽ có sau.",
-                "The core ships separately as binary wheels without source code on [GitHub Releases](https://github.com/nguyenthanhhoan/vbrobot-community/releases/tag/core-v1.0.0). Currently Linux x86_64 and aarch64 (ARM64, e.g. 64-bit Raspberry Pi, Jetson) with Python 3.10–3.12; pip picks the right wheel. macOS and Windows will follow.")),
+        ("p", L("Lõi được phát hành riêng dưới dạng wheel nhị phân, không kèm mã nguồn, trên [GitHub Releases](https://github.com/nguyenthanhhoan/vbrobot-community/releases/tag/core-v1.0.0). Hiện có Linux x86_64 và aarch64 (ARM64, ví dụ Raspberry Pi 64-bit, Jetson) và macOS x86_64 (máy Mac Intel, macOS ≥ 10.15) với Python 3.10–3.12; pip tự chọn đúng wheel. macOS Apple Silicon và Windows sẽ có sau.",
+                "The core ships separately as binary wheels without source code on [GitHub Releases](https://github.com/nguyenthanhhoan/vbrobot-community/releases/tag/core-v1.0.0). Currently Linux x86_64 and aarch64 (ARM64, e.g. 64-bit Raspberry Pi, Jetson) and macOS x86_64 (Intel Macs, macOS ≥ 10.15) with Python 3.10–3.12; pip picks the right wheel. macOS Apple Silicon and Windows will follow.")),
         ("code", "bash", "python3 -m pip install vbrobot-core==1.0.0 \\\n  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.0.0\npython3 -c \"import vbrobot; print(vbrobot.__version__)\""),
         ("note", L("Lõi dùng **VBrobot Core Binary License 1.0** (VBGroup): miễn phí sử dụng, được phân phối lại nguyên bản, không được dịch ngược, chỉ dùng cho mô phỏng. Kiểm tra tệp tải về bằng `SHA256SUMS` trong release. Giấy phép này không thay đổi giấy phép Apache-2.0 của Community SDK.",
                    "The core uses the **VBrobot Core Binary License 1.0** (VBGroup): free to use, redistribute unmodified, no reverse engineering, simulation only. Verify downloads with the release's `SHA256SUMS`. This license does not change the Apache-2.0 license of the Community SDK.")),
