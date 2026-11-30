@@ -478,5 +478,90 @@
       "unittest",
       "CI"
     ]
+  },
+  {
+    "file": "31_sil_command_session.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "SILSDK: phiên lệnh có kiểm soát",
+      "en": "SILSDK: admitted command session"
+    },
+    "summary": {
+      "vi": "Mọi lệnh tay máy đi qua SILSDK.dispatch với session, authority, số thứ tự, TTL và SHA-256; lệnh phát lại, bị sửa, sai thứ tự, hết hạn đều bị từ chối và robot không nhúc nhích.",
+      "en": "Every arm move goes through SILSDK.dispatch with session, authority, sequence, TTL and SHA-256; replayed, tampered, out-of-order and expired commands are refused and never move the robot."
+    },
+    "tags": [
+      "SILSDK",
+      "create_sil_guardian",
+      "dispatch"
+    ]
+  },
+  {
+    "file": "32_sil_light_curtain_estop.py",
+    "profile": "linear-3",
+    "title": {
+      "vi": "SILSDK: rèm an toàn dừng Guardian",
+      "en": "SILSDK: light curtain trips the Guardian"
+    },
+    "summary": {
+      "vi": "Rèm an toàn là hàm permit của Guardian; người vào vùng là STOP ngay, phiên cũ không bao giờ mở lại, khởi động lại cần phiên mới.",
+      "en": "A light curtain is the Guardian permit; breaking the beam latches STOP at once, the old session never re-opens and a restart needs a new session."
+    },
+    "tags": [
+      "SILSDK",
+      "Guardian",
+      "e-stop"
+    ]
+  },
+  {
+    "file": "33_sil_observability_evidence.py",
+    "profile": "mobile",
+    "title": {
+      "vi": "SILSDK: giám sát và bằng chứng chống sửa",
+      "en": "SILSDK: observability and tamper-evident evidence"
+    },
+    "summary": {
+      "vi": "AGV giao hàng qua SILSDK; kiểm tra sức khỏe sau mỗi chặng, đọc nhật ký sự kiện, xuất bằng chứng JSON và tự kiểm SHA-256; cổng phát hành luôn BLOCKED.",
+      "en": "An AGV delivers through SILSDK; health polled per leg, bounded event journal, JSON evidence export with SHA-256 re-verification; release gate always BLOCKED."
+    },
+    "tags": [
+      "SILSDK",
+      "evidence",
+      "health"
+    ]
+  },
+  {
+    "file": "34_sil_fault_recovery_review.py",
+    "profile": "quadruped",
+    "title": {
+      "vi": "SILSDK: lỗi bộ điều khiển và xét phục hồi",
+      "en": "SILSDK: controller fault and recovery review"
+    },
+    "summary": {
+      "vi": "Lệnh lỗi gây HANDLER_FAULT, Guardian và Fleet cùng dừng; xét phục hồi phải yêu cầu rõ, chỉ một lần, bị từ chối; chạy lại bằng phiên mới từ đầu.",
+      "en": "A bad command raises HANDLER_FAULT and stops Guardian and Fleet; recovery review is explicit, one-shot and denied; restart with a fresh session."
+    },
+    "tags": [
+      "SILSDK",
+      "recovery",
+      "HANDLER_FAULT"
+    ]
+  },
+  {
+    "file": "35_sil_two_zone_fleet.py",
+    "profile": "multi",
+    "title": {
+      "vi": "SILSDK: hai vùng an toàn, watchdog dây chuyền",
+      "en": "SILSDK: two safety zones, cascading watchdog"
+    },
+    "summary": {
+      "vi": "Hai Guardian/phiên độc lập (AGV + tay máy, robot hình người); mất heartbeat ở vùng A làm watchdog lõi dừng cả SDK vùng A, vùng B vẫn chạy rồi tự e-stop.",
+      "en": "Two independent Guardians/sessions (AGV + arm, humanoid); a heartbeat loss in zone A cascades core watchdog to SDK STOP while zone B keeps working, then e-stops."
+    },
+    "tags": [
+      "SILSDK",
+      "watchdog",
+      "multi-zone"
+    ]
   }
 ]

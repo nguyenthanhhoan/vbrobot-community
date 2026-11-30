@@ -113,17 +113,18 @@ class SiteTests(unittest.TestCase):
 
     def test_examples_page(self):
         items = build.examples_catalog()
-        self.assertEqual(len(items), 30)
+        self.assertEqual(len(items), 35)
         for lang in build.LANGS:
             path = build.OUT / lang / "examples" / "index.html"
             page = Page(path)
             text = path.read_text(encoding="utf-8")
-            self.assertTrue({"ex-run", "ex-how", "ex-catalog", "ex-featured", "ex-search", "ex-profile", "ex-count"} <= page.ids)
+            self.assertTrue({"ex-run", "ex-how", "ex-sil", "ex-catalog", "ex-featured", "ex-search", "ex-profile", "ex-count"} <= page.ids)
             for item in items:
                 self.assertIn("ex-" + item["file"][:2], page.ids)
                 self.assertIn(item["title"][lang], text)
                 self.assertIn(f"/blob/main/examples/{item['file']}", text)
             self.assertIn("CellStopped", text)                     # bridge.py source is embedded
+            self.assertIn("create_sil_guardian", text)             # sil_bridge.py source is embedded
             self.assertIn("examples-teaser", Page(build.OUT / lang / "index.html").ids)
 
 

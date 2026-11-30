@@ -1,20 +1,20 @@
 # VBrobot integration examples / Ví dụ tích hợp
 
-30 runnable, self-checking examples that integrate the **compiled VBrobot core**
+35 runnable, self-checking examples that integrate the **compiled VBrobot core**
 (`vbrobot-core`, import `vbrobot`) with the open **Community SDK**
 (`vbrobot_community`) for every robot profile. Simulation only —
 `physical_release_allowed` is always `false`.
 
-30 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
+35 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
 **Community SDK** mã nguồn mở cho đủ 5 loại robot. Chỉ dùng cho mô phỏng.
 
 ## Run / Chạy
 
 ```bash
-python3 -m pip install ./sdk vbrobot-core==1.0.0 \
-  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.0.0
+python3 -m pip install ./sdk vbrobot-core==1.1.0 \
+  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.1.0
 python3 examples/01_industrial_pick_and_place.py      # one example
-python3 -m unittest discover -s tests/examples -v      # all 30 (as CI does)
+python3 -m unittest discover -s tests/examples -v      # all 35 (as CI does)
 ```
 
 Every example prints a JSON summary and ends with `RESULT: OK`; a failed
@@ -31,6 +31,22 @@ self-check exits non-zero. Mỗi ví dụ in tóm tắt JSON và kết thúc b�
 
 Any rejection latches STOP in both layers (`CellStopped`). Device descriptors
 are parsed by the core `Registry`, so limits come from one source.
+
+### SILSDK examples (31–35) / Ví dụ SILSDK
+
+[`sil_bridge.py`](sil_bridge.py) puts the core **`SILSDK`** command session in
+front of the cell (needs `vbrobot-core` ≥ 1.1.0):
+
+1. `create_sil_guardian(permit=...)` starts an in-process SIL Guardian; its
+   permit is "the core Fleet is not STOPPED" plus an optional check (light curtain);
+2. `SILSDK(guardian, SDKConfig(authority_id)).open()` opens one command session;
+3. every command is an envelope (session, authority, exact next sequence, TTL,
+   payload SHA-256) passed to `dispatch`, whose handler drives the `Cell`;
+4. a Fleet STOP, a permit denial, `trip()` or a handler fault stops every layer —
+   permanently; recovery is a reviewed, denied report plus a brand-new session.
+
+`sil_bridge.py` đặt phiên lệnh **SILSDK** của lõi trước `Cell`: lệnh phải đúng
+session, authority, số thứ tự kế tiếp, còn hạn và đúng SHA-256; mọi STOP là vĩnh viễn.
 
 ## Catalogue / Danh mục
 
@@ -66,5 +82,10 @@ are parsed by the core `Registry`, so limits come from one source.
 | [28](28_telemetry_http_bridge.py) | `multi` | Telemetry HTTP bridge for dashboards — Cầu telemetry HTTP cho dashboard |
 | [29](29_kpi_csv_report.py) | `multi` | KPI benchmark and CSV for every profile — Benchmark KPI và CSV cho mọi profile |
 | [30](30_regression_tests.py) | `multi` | unittest regression suite — Bộ test hồi quy unittest |
+| [31](31_sil_command_session.py) | `industrial-6` | SILSDK: admitted command session — SILSDK: phiên lệnh có kiểm soát |
+| [32](32_sil_light_curtain_estop.py) | `linear-3` | SILSDK: light curtain trips the Guardian — SILSDK: rèm an toàn dừng Guardian |
+| [33](33_sil_observability_evidence.py) | `mobile` | SILSDK: observability and tamper-evident evidence — SILSDK: giám sát và bằng chứng chống sửa |
+| [34](34_sil_fault_recovery_review.py) | `quadruped` | SILSDK: controller fault and recovery review — SILSDK: lỗi bộ điều khiển và xét phục hồi |
+| [35](35_sil_two_zone_fleet.py) | `multi` | SILSDK: two safety zones, cascading watchdog — SILSDK: hai vùng an toàn, watchdog dây chuyền |
 
 Machine-readable catalogue: [`catalog.json`](catalog.json) (used by the website).
