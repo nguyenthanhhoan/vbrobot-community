@@ -7,12 +7,16 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         python: ['3.10', '3.11', '3.12']
+        include:
+          - os: macos-15        # Apple Silicon (arm64) wheels
+            python: '3.12'
     steps:
       - uses: actions/checkout@v4
         with:
