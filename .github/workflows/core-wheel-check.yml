@@ -48,7 +48,14 @@ jobs:
               "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > "candidate/$name"
           done
           ls -l candidate
-      - run: python -m pip install ./sdk
+      - run: python -m pip install ./sdk mujoco==3.3.7
+      - name: Build the HIL virtual MCU
+        if: hashFiles('hil/CMakeLists.txt') != ''
+        shell: bash
+        run: |
+          cmake -S hil -B hil/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build hil/build
+          ctest --test-dir hil/build --output-on-failure
       - name: Install the candidate vbrobot-core wheel (no index)
         run: >-
           python -m pip install --no-index --only-binary=:all: --find-links candidate vbrobot-core

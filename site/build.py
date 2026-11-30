@@ -398,10 +398,10 @@ def simulator(lang, profs):
 
 
 EX_INSTALL = (f"git clone {REPO}.git && cd vbrobot-community\n"
-              "python3 -m pip install ./sdk vbrobot-core==1.1.0 \\\n"
-              f"  --find-links {REPO}/releases/expanded_assets/core-v1.1.0\n"
+              "python3 -m pip install ./sdk mujoco vbrobot-core==1.2.0 \\\n"
+              f"  --find-links {REPO}/releases/expanded_assets/core-v1.2.0\n"
               "python3 examples/01_industrial_pick_and_place.py\n"
-              "python3 -m unittest discover -s tests/examples -v   # all 38, as CI does")
+              "python3 -m unittest discover -s tests/examples -v   # all 43, as CI does")
 
 
 def examples(lang, profs):
@@ -412,6 +412,8 @@ def examples(lang, profs):
     bridge = code(read_text("examples/bridge.py").rstrip("\n"), "python", "examples/bridge.py", t)
     sil_steps = "".join(f'<li><span class="num">{i + 1}</span><h3>{E(a)}</h3><p>{E(b)}</p></li>' for i, (a, b) in enumerate(t["ex_sil_steps"]))
     sil_bridge = code(read_text("examples/sil_bridge.py").rstrip("\n"), "python", "examples/sil_bridge.py", t)
+    hil_steps = "".join(f'<li><span class="num">{i + 1}</span><h3>{E(a)}</h3><p>{E(b)}</p></li>' for i, (a, b) in enumerate(t["ex_hil_steps"]))
+    physics_bridge = code(read_text("examples/physics_bridge.py").rstrip("\n"), "python", "examples/physics_bridge.py", t)
     options = "".join(f'<option value="{E(k)}">{E(titles.get(k, t["ex_multi"]))}</option>'
                       for k in dict.fromkeys(i["profile"] for i in items))
     cards = []
@@ -433,6 +435,8 @@ def examples(lang, profs):
 <ol class="flow flow-5">{steps}</ol><details class="source-details"><summary>{E(t['ex_bridge_show'])}</summary>{bridge}</details></div></section>
 <section id="ex-sil"><div class="wrap"><div class="section-head"><h2>{E(t['ex_sil_title'])}</h2><p>{E(t['ex_sil_body'])}</p></div>
 <ol class="flow flow-5">{sil_steps}</ol><details class="source-details"><summary>{E(t['ex_sil_show'])}</summary>{sil_bridge}</details></div></section>
+<section id="ex-hil" class="band"><div class="wrap"><div class="section-head"><h2>{E(t['ex_hil_title'])}</h2><p>{E(t['ex_hil_body'])}</p></div>
+<ol class="flow flow-5">{hil_steps}</ol><details class="source-details"><summary>{E(t['ex_hil_show'])}</summary>{physics_bridge}</details></div></section>
 <section id="ex-catalog"><div class="wrap"><div class="section-head"><h2>{E(t['ex_catalog_title'])}</h2></div>
 <div class="filters"><label><span class="sr">{E(t['ex_search'])}</span><input id="ex-search" type="search" placeholder="{E(t['ex_search'])}…" autocomplete="off"></label>
 <label><span class="sr">Profile</span><select id="ex-profile"><option value="">{E(t['ex_all'])}</option>{options}</select></label>

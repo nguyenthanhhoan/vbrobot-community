@@ -614,5 +614,90 @@
       "Registry",
       "42 DOF"
     ]
+  },
+  {
+    "file": "39_physics_arm_payload.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "Vật lý: tay máy mang tải, mô-men = m·g·r",
+      "en": "Physics: arm payload, torque = m·g·r"
+    },
+    "summary": {
+      "vi": "Mô phỏng MuJoCo có khối lượng, ma sát, động cơ có hộp số: mô-men vai đo từ dòng động cơ tăng đúng bằng trọng lượng tải × cánh tay đòn; tải 15 kg vượt mô-men đỉnh, drive báo lỗi và STOP.",
+      "en": "MuJoCo physics with masses, friction and geared motors: shoulder torque read from motor current rises by payload weight × lever arm; a 15 kg load exceeds peak torque, the drive faults and STOP latches."
+    },
+    "tags": [
+      "PhysicsSim",
+      "motor model",
+      "payload"
+    ]
+  },
+  {
+    "file": "40_physics_quadruped_stance.py",
+    "profile": "quadruped",
+    "title": {
+      "vi": "Vật lý: robot 4 chân đứng, ngồi, lực tiếp xúc bàn chân",
+      "en": "Physics: quadruped stance and foot contact forces"
+    },
+    "summary": {
+      "vi": "Tổng lực 4 cảm biến bàn chân bằng trọng lượng m·g ở mọi tư thế, chia đều trái/phải; IMU đọc 1 g; ngồi thấp chuyển tải từ chân trước sang chân sau.",
+      "en": "The four foot-contact forces add up to m·g in every stance, split left/right; the IMU reads 1 g; crouching shifts load from the front to the rear legs."
+    },
+    "tags": [
+      "PhysicsSim",
+      "contact",
+      "IMU"
+    ]
+  },
+  {
+    "file": "41_hil_arm_torque_control.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "HIL: bo vi xử lý điều khiển mô-men tay máy",
+      "en": "HIL: a controller board drives the arm in torque mode"
+    },
+    "summary": {
+      "vi": "Bộ điều khiển chạy trên thiết bị (MCU ảo cùng mã C99 nạp cho ESP32/STM32/Arduino/RP2040, hoặc client SBC) nhận SENSOR, trả mô-men 250 Hz theo lockstep qua giao thức HIL.",
+      "en": "The controller runs on a device (virtual MCU with the same C99 code flashed to ESP32/STM32/Arduino/RP2040, or the SBC client): SENSOR in, torques out at 250 Hz in lockstep."
+    },
+    "tags": [
+      "HilBridge",
+      "torque",
+      "lockstep"
+    ]
+  },
+  {
+    "file": "42_hil_fault_injection.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "HIL: đường truyền nhiễu, rút dây bộ điều khiển",
+      "en": "HIL: lossy link and an unplugged controller"
+    },
+    "summary": {
+      "vi": "Mất, hỏng (CRC-32C), trùng 3 % khung: phiên vẫn chạy, đếm tick lỡ; rút dây bộ điều khiển: STOP chốt, drive phanh, tay máy dừng hẳn.",
+      "en": "3 % lost, corrupted (CRC-32C) and duplicated frames: the session keeps running and counts missed ticks; controller unplugged: STOP latches, drives brake, the arm comes to rest."
+    },
+    "tags": [
+      "FaultyTransport",
+      "STOP",
+      "safety"
+    ]
+  },
+  {
+    "file": "43_hil_humanoid42_test_stand.py",
+    "profile": "humanoid-42",
+    "title": {
+      "vi": "HIL: robot hình người 42 khớp trên giá thử",
+      "en": "HIL: 42-joint humanoid on a test stand"
+    },
+    "summary": {
+      "vi": "Ngân sách đường truyền cho 42 khớp (UART, USB, UDP), rồi chạy bộ điều khiển 200 Hz với robot 68 kg treo trên giá, 12 cảm biến tiếp xúc đầu ngón và bàn chân.",
+      "en": "Link budget for 42 joints (UART, USB, UDP), then the controller at 200 Hz with the 68 kg robot on a test stand and 12 fingertip/foot contact sensors."
+    },
+    "tags": [
+      "HilBridge",
+      "link budget",
+      "42 DOF"
+    ]
   }
 ]

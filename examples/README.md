@@ -1,20 +1,22 @@
 # VBrobot integration examples / Ví dụ tích hợp
 
-38 runnable, self-checking examples that integrate the **compiled VBrobot core**
+43 runnable, self-checking examples that integrate the **compiled VBrobot core**
 (`vbrobot-core`, import `vbrobot`) with the open **Community SDK**
-(`vbrobot_community`) for every robot profile, including 26- and 42-DOF full-size humanoids. Simulation only —
+(`vbrobot_community`) for every robot profile, including 26- and 42-DOF full-size humanoids,
+plus physics simulation and hardware-in-the-loop (HIL) controller testing. Simulation only —
 `physical_release_allowed` is always `false`.
 
-38 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
-**Community SDK** mã nguồn mở cho đủ 7 profile robot, gồm robot hình người 26 và 42 bậc. Chỉ dùng cho mô phỏng.
+43 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
+**Community SDK** mã nguồn mở cho đủ 7 profile robot, gồm robot hình người 26 và 42 bậc, cùng mô phỏng vật lý
+và thử nghiệm bộ điều khiển phần cứng trong vòng lặp (HIL). Chỉ dùng cho mô phỏng.
 
 ## Run / Chạy
 
 ```bash
-python3 -m pip install ./sdk vbrobot-core==1.1.0 \
-  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.1.0
+python3 -m pip install ./sdk mujoco vbrobot-core==1.2.0 \
+  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.2.0
 python3 examples/01_industrial_pick_and_place.py      # one example
-python3 -m unittest discover -s tests/examples -v      # all 38 (as CI does)
+python3 -m unittest discover -s tests/examples -v      # all 43 (as CI does)
 ```
 
 Every example prints a JSON summary and ends with `RESULT: OK`; a failed
@@ -47,6 +49,21 @@ front of the cell (needs `vbrobot-core` ≥ 1.1.0):
 
 `sil_bridge.py` đặt phiên lệnh **SILSDK** của lõi trước `Cell`: lệnh phải đúng
 session, authority, số thứ tự kế tiếp, còn hạn và đúng SHA-256; mọi STOP là vĩnh viễn.
+
+### Physics and HIL examples (39–43) / Ví dụ vật lý và HIL
+
+[`physics_bridge.py`](physics_bridge.py) uses the core module **`vbrobot.physics`**
+(`vbrobot-core` ≥ 1.2.0 and `pip install mujoco`): `robot_model()` builds the
+physical robot (masses, geometry, friction, geared motors), `PhysicsSim` runs it
+with motor, servo and sensor models and a latched safety STOP, and `HilBridge`
+closes the loop with a controller device over the [HIL protocol](../hil/PROTOCOL.md).
+The device is the C virtual MCU (`cmake -S hil -B hil/build`) — the same code
+flashed to ESP32 / STM32 / Arduino / RP2040 — or the Python client for Raspberry
+Pi / Jetson. A real board only swaps the transport; see [`hil/README.md`](../hil/README.md).
+
+`physics_bridge.py` dùng module **`vbrobot.physics`** của lõi: dựng robot vật lý,
+mô phỏng động cơ/cảm biến/STOP an toàn, và chạy bộ điều khiển trên thiết bị
+(MCU ảo hoặc bo mạch thật ESP32/STM32/Arduino/RP2040, Raspberry Pi/Jetson) trong vòng kín.
 
 ## Catalogue / Danh mục
 
@@ -90,5 +107,10 @@ session, authority, số thứ tự kế tiếp, còn hạn và đúng SHA-256; 
 | [36](36_humanoid26_walking_gait.py) | `humanoid-26` | Full-size humanoid walking gait, 26 DOF — Dáng đi bộ robot hình người 26 bậc |
 | [37](37_humanoid26_box_lift.py) | `humanoid-26` | Squat-lift a box, centre of mass over the feet — Squat bê thùng, giữ trọng tâm trên bàn chân |
 | [38](38_humanoid42_dexterous_grasp.py) | `humanoid-42` | Dexterous hands: grasp library through SILSDK — Bàn tay khéo léo: thư viện kiểu cầm qua SILSDK |
+| [39](39_physics_arm_payload.py) | `industrial-6` | Physics: arm payload, torque = m·g·r — Vật lý: tay máy mang tải, mô-men = m·g·r |
+| [40](40_physics_quadruped_stance.py) | `quadruped` | Physics: quadruped stance and foot contact forces — Vật lý: robot 4 chân đứng, ngồi, lực tiếp xúc bàn chân |
+| [41](41_hil_arm_torque_control.py) | `industrial-6` | HIL: a controller board drives the arm in torque mode — HIL: bo vi xử lý điều khiển mô-men tay máy |
+| [42](42_hil_fault_injection.py) | `industrial-6` | HIL: lossy link and an unplugged controller — HIL: đường truyền nhiễu, rút dây bộ điều khiển |
+| [43](43_hil_humanoid42_test_stand.py) | `humanoid-42` | HIL: 42-joint humanoid on a test stand — HIL: robot hình người 42 khớp trên giá thử |
 
 Machine-readable catalogue: [`catalog.json`](catalog.json) (used by the website).
