@@ -1,0 +1,74 @@
+name: Core wheel check
+# Maintainers attach candidate vbrobot-core wheels to a *draft* release and run
+# this workflow by hand before the wheels are published. It installs only those
+# wheels (no index) and runs the community test suites against them on a native
+# runner of the target platform.
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Name of the draft release holding the candidate wheels
+        required: true
+      runner:
+        description: Runner label of the target platform
+        default: macos-14
+        required: true
+permissions:
+  contents: write   # reading draft releases requires write access
+jobs:
+  check:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Download the candidate wheels from the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft }}
+        run: |
+          set -euo pipefail
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+                 --jq ".[] | select(.draft and .name == env.DRAFT) | .id" | head -n1)
+          test -n "$id" || { echo "no draft release named $DRAFT"; exit 1; }
+          mkdir -p candidate
+          gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets" --paginate \
+            --jq '.[] | select(.name | endswith(".whl")) | "\(.id) \(.name)"' |
+          while read -r asset name; do
+            gh api -H "Accept: application/octet-stream" \
+              "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > "candidate/$name"
+          done
+          ls -l candidate
+      - run: python -m pip install ./sdk
+      - name: Install the candidate vbrobot-core wheel (no index)
+        run: python -m pip install --no-index --only-binary=:all: --find-links candidate vbrobot-core
+      - name: Check the installed core
+        run: >-
+          python -I -c "import platform, sys, vbrobot;
+          from vbrobot.sdk import create_sil_guardian;
+          from vbrobot.core import MAX_JOINTS;
+          print(platform.platform(), platform.machine(), sys.version.split()[0], vbrobot.__version__, MAX_JOINTS)"
+      - run: python -m unittest discover -s sdk/tests -v
+      - name: Validate and exercise plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          for plugin in plugins/*/; do
+            vbrobot-community validate "$plugin"
+            for profile in industrial-6 linear-3 mobile quadruped humanoid humanoid-26 humanoid-42; do
+              vbrobot-community test "$plugin" --trust-local --profile "$profile" --ticks 10 --seed 42
+            done
+          done
+      - name: Run the integration examples against the candidate core
+        env:
+          VBROBOT_REQUIRE_CORE: "1"
+        run: python -B -m unittest discover -s tests/examples -v
