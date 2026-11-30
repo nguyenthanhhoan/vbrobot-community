@@ -83,7 +83,7 @@ jobs:
           cmake -S hil -B hil/build
           cmake --build hil/build --config Release
           ctest --test-dir hil/build -C Release --output-on-failure
-          ./hil/build/Release/test_vbhil.exe --vectors | tr -d '\r' | diff - hil/c/golden_vectors.txt
+          ./hil/build/Release/test_vbhil.exe --vectors | tr -d '\r' | diff --strip-trailing-cr - hil/c/golden_vectors.txt
       - run: python -m pip install ./sdk
       - run: python -m unittest sdk/tests/test_hil.py -v
       - name: Python SBC client against the C virtual MCU protocol
