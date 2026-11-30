@@ -31,7 +31,8 @@ class CLITests(unittest.TestCase):
         self.assertEqual(main(["run", str(self.plugin)]), 3)
 
     def test_profiles(self):
-        for profile in ("mobile", "industrial-6", "quadruped", "linear-3", "humanoid"):
+        for profile in ("mobile", "industrial-6", "quadruped", "linear-3", "humanoid",
+                        "humanoid-26", "humanoid-42"):
             self.assertTrue(simulation_check(profile).stopped)
 
     def test_invalid_name(self):

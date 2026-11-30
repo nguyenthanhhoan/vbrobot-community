@@ -29,7 +29,8 @@ STEP_MS = 20                                    # one control step = 20 ms virtu
 STEP_NS = STEP_MS * 1_000_000
 DT = STEP_NS / 1_000_000_000                    # same expression the Sandbox uses
 FAMILY = {"industrial-6": "industrial", "linear-3": "linear", "mobile": "mobile",
-          "quadruped": "quadruped", "humanoid": "humanoid"}
+          "quadruped": "quadruped", "humanoid": "humanoid",
+          "humanoid-26": "humanoid", "humanoid-42": "humanoid"}
 POLICY = CapabilityPolicy(frozenset({Capability.READ_TELEMETRY, Capability.PLAN_MOTION}))
 
 

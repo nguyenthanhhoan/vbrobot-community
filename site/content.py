@@ -2,7 +2,7 @@
 
 REPO = "https://github.com/nguyenthanhhoan/vbrobot-community"
 INSTALL = f'python3 -m pip install "git+{REPO}.git#subdirectory=sdk"'
-PROFILE_NAMES = ("industrial-6", "linear-3", "mobile", "quadruped", "humanoid")
+PROFILE_NAMES = ("industrial-6", "linear-3", "mobile", "quadruped", "humanoid", "humanoid-26", "humanoid-42")
 
 UI = {
     "vi": {
@@ -10,10 +10,10 @@ UI = {
         "tagline": "SDK robot cộng đồng · mô phỏng SIL",
         "hero_kicker": "Community SDK 0.1.0 · Apache-2.0",
         "hero_title": "Phát triển phần mềm robot cùng cộng đồng — an toàn trong mô phỏng",
-        "hero_body": "Viết plugin bằng Python, thử trên 5 loại robot giả lập, kiểm thử tự động bằng CI và chia sẻ lại cho cộng đồng. Lõi VBrobot được phân phối dạng biên dịch; lớp SDK mở hoàn toàn để bạn mở rộng.",
+        "hero_body": "Viết plugin bằng Python, thử trên 7 profile robot giả lập (gồm robot hình người 26 và 42 bậc), kiểm thử tự động bằng CI và chia sẻ lại cho cộng đồng. Lõi VBrobot được phân phối dạng biên dịch; lớp SDK mở hoàn toàn để bạn mở rộng.",
         "cta_start": "Bắt đầu trong 5 phút",
         "cta_sim": "Xem mô phỏng",
-        "stats": [("5", "loại robot"), ("34", "khớp mô phỏng"), ("3", "quyền plugin"), ("35", "ví dụ tích hợp")],
+        "stats": [("7", "profile robot"), ("102", "khớp mô phỏng"), ("3", "quyền plugin"), ("38", "ví dụ tích hợp")],
         "profiles_title": "Năm loại robot, một API",
         "profiles_body": "Cùng một plugin chạy được trên mọi profile. Chọn một robot để mở trình mô phỏng tương tác.",
         "open_sim": "Mở mô phỏng",
@@ -31,7 +31,7 @@ UI = {
             ("Giới hạn chuyển động", "Mọi lệnh vận tốc được kiểm tra theo max_velocity và giới hạn vị trí từng khớp."),
             ("STOP một chiều", "Khi STOP được khoá, phiên mô phỏng không thể chạy lại — giống quy tắc an toàn thật."),
             ("CLI đầy đủ", "new-plugin, validate, test, run — báo cáo JSON đọc được bằng máy."),
-            ("CI cho mọi PR", "GitHub Actions kiểm thử SDK và từng plugin trên 5 profile × 3 phiên bản Python."),
+            ("CI cho mọi PR", "GitHub Actions kiểm thử SDK và từng plugin trên 7 profile × 3 phiên bản Python."),
         ],
         "quick_title": "Bắt đầu nhanh",
         "quick_body": "Yêu cầu Python 3.10+. Nên dùng môi trường ảo.",
@@ -41,7 +41,7 @@ UI = {
         "catalog_body": "Sinh tự động từ manifest trong thư mục plugins/. Có mặt trong danh mục không có nghĩa là đã được chứng nhận an toàn.",
         "search": "Tìm plugin", "all": "Tất cả quyền", "source": "Mã nguồn",
         "workflow_title": "Từ ý tưởng đến cộng đồng",
-        "workflow": [("Fork", "Sao chép repository"), ("Phát triển", "Viết plugin + test-vector"), ("Kiểm thử", "validate · run 5 profile"),
+        "workflow": [("Fork", "Sao chép repository"), ("Phát triển", "Viết plugin + test-vector"), ("Kiểm thử", "validate · run 7 profile"),
                      ("Pull Request", "Mô tả thay đổi"), ("CI + Review", "Tự động + chủ dự án"), ("Phát hành", "Lên danh mục website")],
         "guide_cta": "Đọc hướng dẫn chi tiết",
         "community_title": "Tham gia cộng đồng",
@@ -69,10 +69,10 @@ UI = {
         "contrib_title": "Đóng góp cho cộng đồng",
         "contrib_body": "Mọi đóng góp đi qua Pull Request, CI tự động và review của chủ dự án.",
         "checklist": "Checklist trước khi gửi PR",
-        "checks": ["manifest.json hợp lệ (validate)", "Chạy thử trên đủ 5 profile, không có violations", "Có test-vector.json và README.md",
+        "checks": ["manifest.json hợp lệ (validate)", "Chạy thử trên đủ 7 profile, không có violations", "Có test-vector.json và README.md",
                    "Chỉ khai báo quyền thật sự cần", "Không chứa mã, khoá hay dữ liệu private", "Không điều khiển phần cứng thật"],
         "copy": "Sao chép", "copied": "Đã chép",
-        "ex_title": "35 ví dụ tích hợp SDK",
+        "ex_title": "38 ví dụ tích hợp SDK",
         "ex_body": "Code mẫu chạy được cho bài toán thực tế trên đủ 5 loại robot: lõi VBrobot đã biên dịch (vbrobot-core) kiểm soát lệnh, giới hạn và watchdog; Community SDK mô phỏng chuyển động. Mỗi ví dụ tự kiểm tra kết quả và được CI chạy lại ở mọi thay đổi.",
         "ex_run_title": "Chạy ví dụ",
         "ex_run_body": "Cần Python 3.10–3.12 và wheel vbrobot-core (Linux x86_64/aarch64, macOS Intel). Mỗi ví dụ in bản tóm tắt JSON và kết thúc bằng RESULT: OK.",
@@ -96,9 +96,9 @@ UI = {
         "ex_sil_show": "Xem toàn bộ examples/sil_bridge.py",
         "ex_featured_title": "Một ví dụ đầy đủ",
         "ex_featured_body": "Ví dụ 01 — chu trình gắp–đặt trên robot công nghiệp 6 trục, có đo thời gian chu kỳ và tự kiểm tra:",
-        "ex_home_title": "35 ví dụ tích hợp thực tế",
-        "ex_home_body": "Gắp–đặt, hàn, xếp pallet, in 3D, điều hướng AGV, dáng đi robot bốn chân, cử chỉ robot hình người, watchdog, telemetry HTTP, KPI, test hồi quy và phiên lệnh SILSDK — dùng lõi biên dịch và SDK mở.",
-        "ex_home_cta": "Xem 35 ví dụ",
+        "ex_home_title": "38 ví dụ tích hợp thực tế",
+        "ex_home_body": "Gắp–đặt, hàn, xếp pallet, in 3D, điều hướng AGV, dáng đi robot bốn chân, cử chỉ robot hình người, robot hình người 26/42 bậc đi bộ, bê thùng, cầm nắm, watchdog, telemetry HTTP, KPI, test hồi quy và phiên lệnh SILSDK — dùng lõi biên dịch và SDK mở.",
+        "ex_home_cta": "Xem 38 ví dụ",
         "lang_name": "Tiếng Việt", "skip": "Bỏ qua tới nội dung", "menu": "Menu",
     },
     "en": {
@@ -106,10 +106,10 @@ UI = {
         "tagline": "Community robotics SDK · SIL simulation",
         "hero_kicker": "Community SDK 0.1.0 · Apache-2.0",
         "hero_title": "Build robot software with the community — safely in simulation",
-        "hero_body": "Write Python plugins, try them on five simulated robot types, test automatically in CI and share them back. The VBrobot core ships compiled; the SDK layer is fully open for you to extend.",
+        "hero_body": "Write Python plugins, try them on seven simulated robot profiles (including 26- and 42-DOF humanoids), test automatically in CI and share them back. The VBrobot core ships compiled; the SDK layer is fully open for you to extend.",
         "cta_start": "Start in 5 minutes",
         "cta_sim": "Open the simulator",
-        "stats": [("5", "robot types"), ("34", "simulated joints"), ("3", "plugin capabilities"), ("35", "integration examples")],
+        "stats": [("7", "robot profiles"), ("102", "simulated joints"), ("3", "plugin capabilities"), ("38", "integration examples")],
         "profiles_title": "Five robot types, one API",
         "profiles_body": "The same plugin runs on every profile. Pick a robot to open the interactive simulator.",
         "open_sim": "Open simulator",
@@ -127,7 +127,7 @@ UI = {
             ("Motion limits", "Every velocity command is checked against per-joint max_velocity and position limits."),
             ("Latched STOP", "Once STOP latches, the simulation session cannot resume — just like a real safety rule."),
             ("Complete CLI", "new-plugin, validate, test, run — with machine-readable JSON reports."),
-            ("CI on every PR", "GitHub Actions tests the SDK and each plugin on 5 profiles × 3 Python versions."),
+            ("CI on every PR", "GitHub Actions tests the SDK and each plugin on 7 profiles × 3 Python versions."),
         ],
         "quick_title": "Quick start",
         "quick_body": "Requires Python 3.10+. A virtual environment is recommended.",
@@ -137,7 +137,7 @@ UI = {
         "catalog_body": "Generated from manifests in plugins/. Being listed is not a security certification.",
         "search": "Search plugins", "all": "All capabilities", "source": "Source",
         "workflow_title": "From idea to community",
-        "workflow": [("Fork", "Copy the repository"), ("Develop", "Plugin + test vector"), ("Test", "validate · run 5 profiles"),
+        "workflow": [("Fork", "Copy the repository"), ("Develop", "Plugin + test vector"), ("Test", "validate · run 7 profiles"),
                      ("Pull request", "Describe the change"), ("CI + review", "Automated + maintainer"), ("Release", "Listed on the website")],
         "guide_cta": "Read the full guide",
         "community_title": "Join the community",
@@ -165,10 +165,10 @@ UI = {
         "contrib_title": "Contribute to the community",
         "contrib_body": "Every contribution goes through a pull request, automated CI and maintainer review.",
         "checklist": "Checklist before opening a PR",
-        "checks": ["manifest.json is valid (validate)", "Runs on all 5 profiles with no violations", "Includes test-vector.json and README.md",
+        "checks": ["manifest.json is valid (validate)", "Runs on all 7 profiles with no violations", "Includes test-vector.json and README.md",
                    "Declares only the capabilities it needs", "Contains no private code, keys or data", "Does not control physical hardware"],
         "copy": "Copy", "copied": "Copied",
-        "ex_title": "35 SDK integration examples",
+        "ex_title": "38 SDK integration examples",
         "ex_body": "Runnable code for real-world tasks on all 5 robot types: the compiled VBrobot core (vbrobot-core) gates commands, limits and the watchdog; the Community SDK simulates motion. Every example checks its own result and CI re-runs all of them on every change.",
         "ex_run_title": "Run the examples",
         "ex_run_body": "Requires Python 3.10–3.12 and the vbrobot-core wheel (Linux x86_64/aarch64, Intel macOS). Each example prints a JSON summary and ends with RESULT: OK.",
@@ -192,9 +192,9 @@ UI = {
         "ex_sil_show": "Show the full examples/sil_bridge.py",
         "ex_featured_title": "One complete example",
         "ex_featured_body": "Example 01 — a pick-and-place cycle on the industrial 6-axis arm with cycle-time reporting and self-checks:",
-        "ex_home_title": "35 real-world integration examples",
-        "ex_home_body": "Pick-and-place, welding, palletizing, 3D printing, AGV navigation, quadruped gaits, humanoid gestures, watchdog, HTTP telemetry, KPIs and regression tests — built on the compiled core and the open SDK.",
-        "ex_home_cta": "Browse 35 examples",
+        "ex_home_title": "38 real-world integration examples",
+        "ex_home_body": "Pick-and-place, welding, palletizing, 3D printing, AGV navigation, quadruped gaits, humanoid gestures, 26/42-DOF humanoid walking, lifting and grasping, watchdog, HTTP telemetry, KPIs and regression tests — built on the compiled core and the open SDK.",
+        "ex_home_cta": "Browse 38 examples",
         "lang_name": "English", "skip": "Skip to content", "menu": "Menu",
     },
 }
@@ -235,7 +235,7 @@ mobile        ticks=200  violations=[]  exit=0
 quadruped     ticks=200  violations=[]  exit=0
 humanoid      ticks=200  violations=[]  exit=0'''
 
-MATRIX = '''for p in industrial-6 linear-3 mobile quadruped humanoid; do
+MATRIX = '''for p in industrial-6 linear-3 mobile quadruped humanoid humanoid-26 humanoid-42; do
   vbrobot-community run plugins/sine-sweep --trust-local \\
       --profile "$p" --ticks 200 --seed 42 > "report-$p.json"
   echo "$p exit=$?"
@@ -301,7 +301,7 @@ GUIDES = [
             (["Module", "Vai trò"], [
                 ["`plugin`", "Manifest và vòng đời Plugin (setup / on_tick / teardown)"],
                 ["`capabilities`", "Quyền read_telemetry, plan_motion, ui_panel — mặc định từ chối"],
-                ["`profiles`", "5 profile robot giả lập và giới hạn khớp"],
+                ["`profiles`", "7 profile robot giả lập và giới hạn khớp"],
                 ["`sandbox`", "Mô phỏng SIL rời rạc, kiểm tra giới hạn, STOP một chiều"],
                 ["`telemetry`", "Đồng hồ ảo và ảnh chụp trạng thái"],
                 ["`cli`, `testing`, `local_runner`", "Công cụ dòng lệnh, kiểm tra tĩnh và chạy thử"]]),
@@ -324,7 +324,7 @@ GUIDES = [
             (L("Từ mã nguồn", "From source"), f"git clone {REPO}.git\ncd vbrobot-community\npython3 -m pip install -e ./sdk"),
         ]),
         ("p", L("Kiểm tra cài đặt:", "Verify the installation:")),
-        ("code", "bash", "vbrobot-community --help\npython3 -c \"from vbrobot_community.profiles import PROFILES; print(list(PROFILES))\"\n# ['industrial-6', 'linear-3', 'mobile', 'quadruped', 'humanoid']"),
+        ("code", "bash", "vbrobot-community --help\npython3 -c \"from vbrobot_community.profiles import PROFILES; print(list(PROFILES))\"\n# ['industrial-6', 'linear-3', 'mobile', 'quadruped', 'humanoid', 'humanoid-26', 'humanoid-42']"),
         ("h3", L("Cài lõi VBrobot đã biên dịch (vbrobot-core)", "Install the compiled VBrobot core (vbrobot-core)")),
         ("p", L("Lõi được phát hành riêng dưới dạng wheel nhị phân, không kèm mã nguồn, trên [GitHub Releases](https://github.com/nguyenthanhhoan/vbrobot-community/releases/tag/core-v1.1.0). Hiện có Linux x86_64 và aarch64 (ARM64, ví dụ Raspberry Pi 64-bit, Jetson) và macOS x86_64 (máy Mac Intel, macOS ≥ 10.15) với Python 3.10–3.12; pip tự chọn đúng wheel. macOS Apple Silicon và Windows sẽ có sau.",
                 "The core ships separately as binary wheels without source code on [GitHub Releases](https://github.com/nguyenthanhhoan/vbrobot-community/releases/tag/core-v1.1.0). Currently Linux x86_64 and aarch64 (ARM64, e.g. 64-bit Raspberry Pi, Jetson) and macOS x86_64 (Intel Macs, macOS ≥ 10.15) with Python 3.10–3.12; pip picks the right wheel. macOS Apple Silicon and Windows will follow.")),
@@ -342,8 +342,8 @@ GUIDES = [
                 "The example below runs in CI on every commit (`examples/integrate_sandbox.py`). Your application is the owner: it grants capabilities, sends velocity commands, advances virtual time and reads telemetry.")),
         ("source", "examples/integrate_sandbox.py", "python"),
         ("code", "text", "100 [0.4, 0.2, -0.1]\nafter STOP: STOP latched\nphysical_release_allowed = False"),
-        ("note", L("Kết hợp với lõi biên dịch: [35 ví dụ tích hợp](https://nguyenthanhhoan.github.io/vbrobot-community/vi/examples/) dùng `vbrobot-core` (Registry, Fleet, watchdog, telemetry, SILSDK) cùng Sandbox cho đủ 5 loại robot — gắp–đặt, hàn, xếp pallet, AGV, dáng đi, cử chỉ, KPI, test hồi quy, phiên lệnh SILSDK.",
-                   "With the compiled core: the [35 integration examples](https://nguyenthanhhoan.github.io/vbrobot-community/en/examples/) combine `vbrobot-core` (Registry, Fleet, watchdog, telemetry, SILSDK) with the Sandbox for all 5 robot types — pick-and-place, welding, palletizing, AGVs, gaits, gestures, KPIs, regression tests and SILSDK command sessions.")),
+        ("note", L("Kết hợp với lõi biên dịch: [38 ví dụ tích hợp](https://nguyenthanhhoan.github.io/vbrobot-community/vi/examples/) dùng `vbrobot-core` (Registry, Fleet, watchdog, telemetry, SILSDK) cùng Sandbox cho đủ 5 loại robot — gắp–đặt, hàn, xếp pallet, AGV, dáng đi, cử chỉ, KPI, test hồi quy, phiên lệnh SILSDK.",
+                   "With the compiled core: the [38 integration examples](https://nguyenthanhhoan.github.io/vbrobot-community/en/examples/) combine `vbrobot-core` (Registry, Fleet, watchdog, telemetry, SILSDK) with the Sandbox for all 5 robot types — pick-and-place, welding, palletizing, AGVs, gaits, gestures, KPIs, regression tests and SILSDK command sessions.")),
         ("h3", L("(b) Plugin và vòng đời", "(b) Plugins and their lifecycle")),
         ("p", L("Runner gọi `setup` một lần, `on_tick` mỗi tick và `teardown` khi kết thúc. Đối tượng `context` chỉ cho phép những gì manifest đã khai báo:",
                 "The runner calls `setup` once, `on_tick` every tick and `teardown` at the end. The `context` object only allows what the manifest declares:")),
@@ -394,7 +394,7 @@ GUIDES = [
                 ["`run DIR --trust-local`", "Same, for experiments", "Yes (trusted code)"],
                 ["`run DIR`", "Refused: no OS isolation available", "No — exit 3"]]))),
         ("code", "bash", "vbrobot-community validate plugins/sine-sweep\n# Static validation passed: sine-sweep\n\nvbrobot-community run plugins/sine-sweep --trust-local --profile industrial-6 --ticks 50 --seed 42"),
-        ("h3", L("Chạy trên cả 5 profile", "Run on all five profiles")),
+        ("h3", L("Chạy trên cả 7 profile", "Run on all seven profiles")),
         ("code", "bash", MATRIX),
         ("h3", L("Unit test cho hàm thuần", "Unit tests for the pure helpers")),
         ("p", L("`validate` chỉ cho phép một số import trong thư mục plugin (`math`, `dataclasses`, `typing`, `unittest`, `vbrobot_community.plugin`) và cấm `open`, `eval`… Vì vậy hãy đặt unit test ở `tests/plugins/`, bên ngoài thư mục plugin.",
@@ -429,8 +429,8 @@ GUIDES = [
         ("code", "text", PASSED),
         ("h3", L("Tổng hợp báo cáo", "Summarise reports")),
         ("code", "python", SUMMARY),
-        ("ul", L(["Đạt trên đủ 5 profile, không có vi phạm.", "Hai lần chạy cùng seed cho kết quả giống hệt.", "Vận tốc luôn dưới `max_velocity` nhỏ nhất (0.25).", "Chỉ khai báo quyền thật sự dùng."],
-                 ["Passes on all five profiles with no violations.", "Two runs with the same seed are identical.", "Velocities stay under the smallest `max_velocity` (0.25).", "Declares only the capabilities it uses."])),
+        ("ul", L(["Đạt trên đủ 7 profile, không có vi phạm.", "Hai lần chạy cùng seed cho kết quả giống hệt.", "Vận tốc luôn dưới `max_velocity` nhỏ nhất (0.25).", "Chỉ khai báo quyền thật sự dùng."],
+                 ["Passes on all seven profiles with no violations.", "Two runs with the same seed are identical.", "Velocities stay under the smallest `max_velocity` (0.25).", "Declares only the capabilities it uses."])),
     ]),
     dict(id="upgrade", title=L("7. Nâng cấp & cập nhật", "7. Upgrade & update"), blocks=[
         ("h3", L("Cập nhật SDK", "Update the SDK")),
@@ -450,9 +450,9 @@ GUIDES = [
     ]),
     dict(id="contribute", title=L("8. Đóng góp lại cộng đồng", "8. Contribute back"), blocks=[
         ("code", "bash", f"gh repo fork nguyenthanhhoan/vbrobot-community --clone\ncd vbrobot-community\ngit switch -c plugin/sine-sweep\n\n# plugins/sine-sweep/{{manifest.json,plugin.py,test-vector.json,README.md}}\npython3 -m pip install -e ./sdk\npython3 -m unittest discover -s sdk/tests\nvbrobot-community validate plugins/sine-sweep\n\ngit add plugins/sine-sweep\ngit commit -m \"plugins: add sine-sweep\"\ngit push -u origin plugin/sine-sweep\ngh pr create --fill"),
-        ("ol", L(["CI chạy test SDK, test website, và chạy từng plugin trên 5 profile × Python 3.10/3.11/3.12.",
+        ("ol", L(["CI chạy test SDK, test website, và chạy từng plugin trên 7 profile × Python 3.10/3.11/3.12.",
                   "Chủ dự án (CODEOWNERS) review mã, quyền và nội dung.", "Sau khi merge, website tự build lại và plugin xuất hiện trong danh mục."],
-                 ["CI runs the SDK tests, website tests, and every plugin on 5 profiles × Python 3.10/3.11/3.12.",
+                 ["CI runs the SDK tests, website tests, and every plugin on 7 profiles × Python 3.10/3.11/3.12.",
                   "The maintainer (CODEOWNERS) reviews code, capabilities and content.", "After merge the website rebuilds and the plugin appears in the catalog."])),
         ("p", L(f"Không chỉ plugin: bạn có thể cải tiến SDK, tài liệu, website hoặc mở [Discussions]({REPO}/discussions) để thảo luận ý tưởng trước khi viết mã.",
                 f"Not only plugins: you can improve the SDK, docs or website, or open [Discussions]({REPO}/discussions) to discuss an idea before writing code.")),

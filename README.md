@@ -35,9 +35,9 @@ Release & checksums: [core-v1.1.0](https://github.com/nguyenthanhhoan/vbrobot-co
 
 ## Integration examples / Ví dụ tích hợp
 
-[`examples/`](examples/README.md) holds **35 runnable, self-checking examples** that combine the compiled core with the Community SDK on all five robot profiles — pick-and-place, welding, palletizing, 3D printing, CNC contours, AGV navigation, quadruped gaits, humanoid gestures, fleet cells, watchdog, HTTP telemetry, KPI benchmarks, regression tests and five `SILSDK` command-session examples (31–35). CI runs all of them on every change.
+[`examples/`](examples/README.md) holds **38 runnable, self-checking examples** that combine the compiled core with the Community SDK on all seven robot profiles (including 26- and 42-DOF full-size humanoids) — pick-and-place, welding, palletizing, 3D printing, CNC contours, AGV navigation, quadruped gaits, humanoid gestures, fleet cells, watchdog, HTTP telemetry, KPI benchmarks, regression tests and five `SILSDK` command-session examples (31–35). CI runs all of them on every change.
 
-[`examples/`](examples/README.md) gồm **35 ví dụ chạy được, tự kiểm tra kết quả**, kết hợp lõi biên dịch với Community SDK trên đủ 5 loại robot, gồm 5 ví dụ phiên lệnh `SILSDK` (31–35). Xem trên web: [Ví dụ / Examples](https://nguyenthanhhoan.github.io/vbrobot-community/vi/examples/).
+[`examples/`](examples/README.md) gồm **38 ví dụ chạy được, tự kiểm tra kết quả**, kết hợp lõi biên dịch với Community SDK trên đủ 7 profile robot (gồm robot hình người 26 và 42 bậc), có 5 ví dụ phiên lệnh `SILSDK` (31–35). Xem trên web: [Ví dụ / Examples](https://nguyenthanhhoan.github.io/vbrobot-community/vi/examples/).
 
 ```sh
 python3 examples/01_industrial_pick_and_place.py

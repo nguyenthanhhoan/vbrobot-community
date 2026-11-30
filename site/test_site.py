@@ -92,7 +92,8 @@ class SiteTests(unittest.TestCase):
     def test_simulator_covers_every_profile(self):
         profiles = json.loads((build.SITE / "profiles.json").read_text(encoding="utf-8"))
         names = [p["name"] for p in profiles]
-        self.assertEqual(names, ["industrial-6", "linear-3", "mobile", "quadruped", "humanoid"])
+        self.assertEqual(names, ["industrial-6", "linear-3", "mobile", "quadruped", "humanoid",
+                                 "humanoid-26", "humanoid-42"])
         sim = (build.SITE / "sim.js").read_text(encoding="utf-8")
         for lang in build.LANGS:
             page = Page(build.OUT / lang / "simulator" / "index.html")
@@ -113,7 +114,7 @@ class SiteTests(unittest.TestCase):
 
     def test_examples_page(self):
         items = build.examples_catalog()
-        self.assertEqual(len(items), 35)
+        self.assertEqual(len(items), 38)
         for lang in build.LANGS:
             path = build.OUT / lang / "examples" / "index.html"
             page = Page(path)

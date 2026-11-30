@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           for plugin in plugins/*/; do
             vbrobot-community validate "$plugin"
-            for profile in industrial-6 linear-3 mobile quadruped humanoid; do
+            for profile in industrial-6 linear-3 mobile quadruped humanoid humanoid-26 humanoid-42; do
               vbrobot-community test "$plugin" --trust-local --profile "$profile" --ticks 10 --seed 42
             done
           done
@@ -41,7 +41,7 @@ jobs:
         run: >-
           python -m pip install --only-binary=:all: vbrobot-core==1.1.0
           --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.1.0
-      - name: Run the 35 integration examples
+      - name: Run the 38 integration examples
         env:
           VBROBOT_REQUIRE_CORE: "1"
         run: python -B -m unittest discover -s tests/examples -v

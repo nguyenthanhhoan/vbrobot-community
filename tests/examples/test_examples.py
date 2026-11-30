@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = ROOT / "examples"
 SCRIPTS = sorted(EXAMPLES.glob("[0-9][0-9]_*.py"))
-PROFILES = {"industrial-6", "linear-3", "mobile", "quadruped", "humanoid"}
+PROFILES = {"industrial-6", "linear-3", "mobile", "quadruped", "humanoid", "humanoid-26", "humanoid-42"}
 HAVE_CORE = importlib.util.find_spec("vbrobot") is not None
 REQUIRE_CORE = bool(os.environ.get("VBROBOT_REQUIRE_CORE"))
 
@@ -27,7 +27,7 @@ class CatalogTests(unittest.TestCase):
     def test_catalog_matches_scripts(self):
         catalog = json.loads((EXAMPLES / "catalog.json").read_text(encoding="utf-8"))
         self.assertEqual([item["file"] for item in catalog], [p.name for p in SCRIPTS])
-        self.assertEqual(len(SCRIPTS), 35)
+        self.assertEqual(len(SCRIPTS), 38)
         for item in catalog:
             with self.subTest(item=item["file"]):
                 self.assertEqual(set(item), {"file", "profile", "title", "summary", "tags"})

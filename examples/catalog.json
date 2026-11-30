@@ -563,5 +563,56 @@
       "watchdog",
       "multi-zone"
     ]
+  },
+  {
+    "file": "36_humanoid26_walking_gait.py",
+    "profile": "humanoid-26",
+    "title": {
+      "vi": "Dáng đi bộ robot hình người 26 bậc",
+      "en": "Full-size humanoid walking gait, 26 DOF"
+    },
+    "summary": {
+      "vi": "Dáng đi tuần hoàn cho robot hình người cỡ lớn: hông/gối/cổ chân, dồn trọng tâm, tay đánh ngược pha, eo xoay; kiểm tra đối xứng, nhấc chân, độ dài bước.",
+      "en": "Periodic gait for a human-size humanoid: hip/knee/ankle pitch, weight shift, counter-swinging arms and waist; checks symmetry, foot clearance and step length."
+    },
+    "tags": [
+      "Cell.follow",
+      "gait",
+      "26 DOF"
+    ]
+  },
+  {
+    "file": "37_humanoid26_box_lift.py",
+    "profile": "humanoid-26",
+    "title": {
+      "vi": "Squat bê thùng, giữ trọng tâm trên bàn chân",
+      "en": "Squat-lift a box, centre of mass over the feet"
+    },
+    "summary": {
+      "vi": "Ngồi xuống giữ bàn chân phẳng, bê thùng 6 kg, xoay eo đặt lên kệ; mô hình khối lượng kiểm tra trọng tâm luôn nằm trong vùng bàn chân ở mọi bước 20 ms.",
+      "en": "Flat-foot squat, lift a 6 kg box, turn at the waist and shelve it; a mass model keeps the centre of mass inside the foot support at every 20 ms step."
+    },
+    "tags": [
+      "Cell.move_to",
+      "balance",
+      "26 DOF"
+    ]
+  },
+  {
+    "file": "38_humanoid42_dexterous_grasp.py",
+    "profile": "humanoid-42",
+    "title": {
+      "vi": "Bàn tay khéo léo: thư viện kiểu cầm qua SILSDK",
+      "en": "Dexterous hands: grasp library through SILSDK"
+    },
+    "summary": {
+      "vi": "Robot 42 bậc cầm chai, rót bằng xoay cổ tay, rồi kẹp, cầm ba ngón, chỉ, móc; tư thế vượt giới hạn khớp trong Registry của lõi bị từ chối trước khi gửi.",
+      "en": "A 42-DOF humanoid grips and pours from a bottle, then pinch, tripod, point and hook grasps; a pose beyond the core Registry limits is refused before sending."
+    },
+    "tags": [
+      "SILSDK",
+      "Registry",
+      "42 DOF"
+    ]
   }
 ]

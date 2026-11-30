@@ -1,5 +1,5 @@
 "use strict";
-/* Illustrative browser simulation of the five synthetic SDK profiles.
+/* Illustrative browser simulation of the seven synthetic SDK profiles.
    Independent JavaScript model: it mirrors the SDK limits and the latched-STOP
    rule for teaching, but it is not the SDK and never talks to hardware. */
 (function () {
@@ -47,8 +47,28 @@
         out.push(r * -0.42 * S(p), r * (0.45 + 0.2 * S(p)), r * 0.45 * S(p),
                  r * (0.1 + 0.55 * pos(S(p + 1.3))), r * 0.2 * S(p - 0.4));
       });
-      return out; }
+      return out; },
+    "humanoid-26": t => fullGait(t, false),
+    "humanoid-42": t => fullGait(t, true)
   };
+
+  /* Full-size humanoid walking gait (humanoid-26 / humanoid-42 joint order):
+     head 2, waist 2, arms (5 or 7 each), legs (6 each), hands (6 each, 42 only). */
+  function fullGait(t, dexterous) {
+    const r = ramp(t), w = 2.2, out = [r * 0.4 * S(0.35 * t), r * -0.12, r * 0.12 * S(w * t), r * 0.06];
+    const arm = off => { const p = w * t + off;          // arm swings opposite to the same-side leg
+      const a = [r * 0.45 * S(p + PI), r * 0.14, 0, r * (0.5 + 0.2 * S(p)), r * 0.2 * S(0.6 * t)];
+      return dexterous ? a.concat([r * 0.25 * S(p), r * 0.5 * S(0.8 * t + off)]) : a; };
+    const leg = off => { const p = w * t + off;
+      return [0, r * 0.06 * S(p), r * (-0.15 - 0.45 * S(p)), r * (0.15 + 0.7 * pos(S(p + 1.3))),
+              r * (-0.1 + 0.25 * S(p - 0.4)), r * -0.06 * S(p)]; };
+    const hand = off => { const g = 0.9 * t + off;       // cycling power grasp, finger by finger
+      return [r * (0.6 + 0.4 * S(g)), r * (0.8 + 0.6 * S(g))].concat(
+        [0, 1, 2, 3].map(k => r * (0.8 + 0.7 * S(g - 0.35 * k)))); };
+    out.push(...arm(0), ...arm(PI), ...leg(0), ...leg(PI));
+    if (dexterous) out.push(...hand(0), ...hand(PI));
+    return out;
+  }
 
   function velocities(name, t) {
     const h = 0.01, a = MOTION[name](Math.max(0, t - h)), b = MOTION[name](t + h);
@@ -211,8 +231,54 @@
       dot(ctx, [headX + 12 * C(q[0]) , headY - 3], 4, COLORS.accent);
       const frontArm = side(1, COLORS.link, 15); frontArm();
       dot(ctx, [cx, hipY], 9, COLORS.joint, COLORS.bg); dot(ctx, [cx, hipY - 105], 8, COLORS.joint, COLORS.bg);
-    }
+    },
+    "humanoid-26"(ctx, q, sim) { drawFull(ctx, q, sim, false); },
+    "humanoid-42"(ctx, q, sim) { drawFull(ctx, q, sim, true); }
   };
+
+  /* Side view of a full-size humanoid: pitch joints drive the figure, the
+     waist and head yaw shade the torso and visor, fingers curl on the hands. */
+  function drawFull(ctx, q, sim, dexterous) {
+    const g = 362, t = sim.t, cx = 320, A = dexterous ? 7 : 5;
+    const L = { left: 4, right: 4 + A }, LEG = { left: 4 + 2 * A, right: 10 + 2 * A }, H = { left: 16 + 2 * A, right: 22 + 2 * A };
+    const hipY = 196 + 3 * S(4.4 * t), wp = q[3], hip = [cx, hipY];
+    floorLine(ctx, g, t * 60);
+    const shoulder = [hip[0] + 112 * S(wp), hip[1] - 112 * C(wp)];
+    const leg = (side, color, w) => {
+      const i = LEG[side], hp = q[i + 2], kn = q[i + 3], ap = q[i + 4], thigh = -hp, shin = thigh - kn;
+      const knee = [hip[0] + 78 * S(thigh), hip[1] + 78 * C(thigh)];
+      const ankle = [knee[0] + 76 * S(shin), knee[1] + 76 * C(shin)];
+      const foot = shin + ap, heel = [ankle[0] - 10 * C(foot), ankle[1] + 10 * S(foot) + 6], toe = [ankle[0] + 30 * C(foot), ankle[1] - 30 * S(foot) + 6];
+      seg(ctx, hip, knee, w, color); seg(ctx, knee, ankle, w - 2, color); seg(ctx, heel, toe, 8, color);
+      dot(ctx, knee, 7, COLORS.joint); dot(ctx, ankle, 5, COLORS.joint);
+    };
+    const arm = (side, color, w) => {
+      const i = L[side], up = q[i] + wp, fore = up + q[i + 3];   // elbow flexion lifts the forearm
+      const elbow = [shoulder[0] + 66 * S(up), shoulder[1] + 66 * C(up)];
+      const wrist = [elbow[0] + 60 * S(fore), elbow[1] + 60 * C(fore)];
+      seg(ctx, shoulder, elbow, w, color); seg(ctx, elbow, wrist, w - 3, color); dot(ctx, elbow, 6, COLORS.joint);
+      if (!dexterous) { dot(ctx, wrist, 7, color); return; }
+      const palm = fore + q[i + 5], tip = [wrist[0] + 22 * S(palm), wrist[1] + 22 * C(palm)];
+      seg(ctx, wrist, tip, 13, color); dot(ctx, wrist, 4, COLORS.joint);
+      const h = H[side];
+      [1, 2, 3, 4, 5].forEach(k => {                    // thumb_flex + four fingers curl
+        const curl = q[h + k], a1 = palm + (k - 3) * 0.16, a2 = a1 - 0.9 * curl;
+        const m = [tip[0] + 13 * S(a1), tip[1] + 13 * C(a1)], e = [m[0] + 11 * S(a2), m[1] + 11 * C(a2)];
+        seg(ctx, tip, m, 4, color); seg(ctx, m, e, 3.5, color);
+      });
+    };
+    leg("right", COLORS.back, 15); arm("right", COLORS.back, 13);
+    ctx.save(); ctx.translate(hip[0], hip[1]); ctx.rotate(wp);
+    ctx.fillStyle = COLORS.back; rrect(ctx, -24, -22, 48, 30, 10); ctx.fill();                       // pelvis
+    ctx.fillStyle = COLORS.link; const tw = 30 + 8 * C(q[2]); rrect(ctx, -tw, -128, 2 * tw, 104, 20); ctx.fill(); // torso, yaw-shaded
+    ctx.fillStyle = COLORS.back; rrect(ctx, -10, -146, 20, 22, 6); ctx.fill();                       // neck
+    ctx.translate(0, -166); ctx.rotate(q[1]);
+    ctx.fillStyle = COLORS.link; rrect(ctx, -22, -24, 44, 46, 16); ctx.fill();                       // head
+    ctx.fillStyle = COLORS.accent; rrect(ctx, 4 + 8 * S(q[0]), -8, 16, 10, 4); ctx.fill();           // visor follows head yaw
+    ctx.restore();
+    leg("left", COLORS.link, 17); arm("left", COLORS.link, 15);
+    dot(ctx, hip, 9, COLORS.joint, COLORS.bg); dot(ctx, shoulder, 9, COLORS.joint, COLORS.bg);
+  }
 
   /* ---------- simulation controller ---------- */
   const STEP = 0.02; // 20 ms virtual tick, the SDK default step_ns

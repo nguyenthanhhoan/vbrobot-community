@@ -401,7 +401,7 @@ EX_INSTALL = (f"git clone {REPO}.git && cd vbrobot-community\n"
               "python3 -m pip install ./sdk vbrobot-core==1.1.0 \\\n"
               f"  --find-links {REPO}/releases/expanded_assets/core-v1.1.0\n"
               "python3 examples/01_industrial_pick_and_place.py\n"
-              "python3 -m unittest discover -s tests/examples -v   # all 35, as CI does")
+              "python3 -m unittest discover -s tests/examples -v   # all 38, as CI does")
 
 
 def examples(lang, profs):

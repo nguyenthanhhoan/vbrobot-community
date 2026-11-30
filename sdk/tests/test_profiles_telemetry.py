@@ -7,7 +7,8 @@ from vbrobot_community.telemetry import SimulationClock, Telemetry
 
 class ProfileTests(unittest.TestCase):
     def test_profiles(self):
-        for name, count in (("industrial-6", 6), ("mobile", 2), ("quadruped", 12), ("linear-3", 3), ("humanoid", 11)):
+        for name, count in (("industrial-6", 6), ("mobile", 2), ("quadruped", 12), ("linear-3", 3), ("humanoid", 11),
+                            ("humanoid-26", 26), ("humanoid-42", 42)):
             with self.subTest(name=name):
                 profile = get_profile(name)
                 self.assertEqual(len(profile.joints), count)

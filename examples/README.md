@@ -1,12 +1,12 @@
 # VBrobot integration examples / Ví dụ tích hợp
 
-35 runnable, self-checking examples that integrate the **compiled VBrobot core**
+38 runnable, self-checking examples that integrate the **compiled VBrobot core**
 (`vbrobot-core`, import `vbrobot`) with the open **Community SDK**
-(`vbrobot_community`) for every robot profile. Simulation only —
+(`vbrobot_community`) for every robot profile, including 26- and 42-DOF full-size humanoids. Simulation only —
 `physical_release_allowed` is always `false`.
 
-35 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
-**Community SDK** mã nguồn mở cho đủ 5 loại robot. Chỉ dùng cho mô phỏng.
+38 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
+**Community SDK** mã nguồn mở cho đủ 7 profile robot, gồm robot hình người 26 và 42 bậc. Chỉ dùng cho mô phỏng.
 
 ## Run / Chạy
 
@@ -14,7 +14,7 @@
 python3 -m pip install ./sdk vbrobot-core==1.1.0 \
   --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.1.0
 python3 examples/01_industrial_pick_and_place.py      # one example
-python3 -m unittest discover -s tests/examples -v      # all 35 (as CI does)
+python3 -m unittest discover -s tests/examples -v      # all 38 (as CI does)
 ```
 
 Every example prints a JSON summary and ends with `RESULT: OK`; a failed
@@ -87,5 +87,8 @@ session, authority, số thứ tự kế tiếp, còn hạn và đúng SHA-256; 
 | [33](33_sil_observability_evidence.py) | `mobile` | SILSDK: observability and tamper-evident evidence — SILSDK: giám sát và bằng chứng chống sửa |
 | [34](34_sil_fault_recovery_review.py) | `quadruped` | SILSDK: controller fault and recovery review — SILSDK: lỗi bộ điều khiển và xét phục hồi |
 | [35](35_sil_two_zone_fleet.py) | `multi` | SILSDK: two safety zones, cascading watchdog — SILSDK: hai vùng an toàn, watchdog dây chuyền |
+| [36](36_humanoid26_walking_gait.py) | `humanoid-26` | Full-size humanoid walking gait, 26 DOF — Dáng đi bộ robot hình người 26 bậc |
+| [37](37_humanoid26_box_lift.py) | `humanoid-26` | Squat-lift a box, centre of mass over the feet — Squat bê thùng, giữ trọng tâm trên bàn chân |
+| [38](38_humanoid42_dexterous_grasp.py) | `humanoid-42` | Dexterous hands: grasp library through SILSDK — Bàn tay khéo léo: thư viện kiểu cầm qua SILSDK |
 
 Machine-readable catalogue: [`catalog.json`](catalog.json) (used by the website).
