@@ -1,0 +1,29 @@
+{
+  "name": "ur5e",
+  "title": "Universal Robots UR5e",
+  "type": "arm6",
+  "family": "industrial",
+  "file": "ur5e.xml",
+  "joints": [
+    "shoulder_pan_joint",
+    "shoulder_lift_joint",
+    "elbow_joint",
+    "wrist_1_joint",
+    "wrist_2_joint",
+    "wrist_3_joint"
+  ],
+  "velocity": 3.14,
+  "tool_body": "wrist_3_link",
+  "home": "home",
+  "app": "push",
+  "mode": "position",
+  "source": {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "79a68d43c43bf2a2b281495be4c0fe7759506db2",
+    "path": "universal_robots_ur5e",
+    "license": "BSD-3-Clause",
+    "copyright": "ROS Industrial Consortium",
+    "modified": "no -- files copied unchanged; unused assets left out"
+  },
+  "period_s": 0.01
+}

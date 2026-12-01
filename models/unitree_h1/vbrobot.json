@@ -1,0 +1,73 @@
+{
+  "name": "h1",
+  "title": "Unitree H1",
+  "type": "humanoid",
+  "family": "humanoid",
+  "file": "h1.xml",
+  "joints": [
+    "left_hip_yaw",
+    "left_hip_roll",
+    "left_hip_pitch",
+    "left_knee",
+    "left_ankle",
+    "right_hip_yaw",
+    "right_hip_roll",
+    "right_hip_pitch",
+    "right_knee",
+    "right_ankle",
+    "torso",
+    "left_shoulder_pitch",
+    "left_shoulder_roll",
+    "left_shoulder_yaw",
+    "left_elbow",
+    "right_shoulder_pitch",
+    "right_shoulder_roll",
+    "right_shoulder_yaw",
+    "right_elbow"
+  ],
+  "velocity": {
+    "*hip*": 23.0,
+    "*knee": 14.0,
+    "*ankle": 9.0,
+    "torso": 23.0,
+    "*shoulder*": 9.0,
+    "*elbow": 20.0
+  },
+  "contacts": [
+    "left_ankle_link",
+    "right_ankle_link"
+  ],
+  "imu_body": "torso_link",
+  "home": [
+    0,
+    0,
+    -0.3,
+    0.8,
+    -0.5,
+    0,
+    0,
+    -0.3,
+    0.8,
+    -0.5,
+    0,
+    0,
+    0.2,
+    0,
+    0.3,
+    0,
+    -0.2,
+    0,
+    0.3
+  ],
+  "app": "balance",
+  "mode": "torque",
+  "source": {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "79a68d43c43bf2a2b281495be4c0fe7759506db2",
+    "path": "unitree_h1",
+    "license": "BSD-3-Clause",
+    "copyright": "HangZhou YuShu TECHNOLOGY CO.,LTD. (Unitree Robotics)",
+    "modified": "no -- files copied unchanged; unused assets left out"
+  },
+  "period_s": 0.005
+}

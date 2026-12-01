@@ -51,8 +51,8 @@ jobs:
           ./hil/build/test_vbhil --vectors | diff - hil/c/golden_vectors.txt
       - name: Install compiled vbrobot-core (binary wheel from GitHub Releases), MuJoCo and video writers
         run: >-
-          python -m pip install mujoco==3.3.7 pillow imageio imageio-ffmpeg --only-binary=:all: vbrobot-core==1.2.0
-          --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.2.0
+          python -m pip install mujoco==3.3.7 pillow imageio imageio-ffmpeg --only-binary=:all: vbrobot-core==1.3.0
+          --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.3.0
       - name: Software OpenGL for headless 3D rendering (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -60,7 +60,7 @@ jobs:
           sudo apt-get install -y -q libosmesa6
           echo "MUJOCO_GL=osmesa" >> "$GITHUB_ENV"
           echo "VBROBOT_REQUIRE_3D=1" >> "$GITHUB_ENV"     # macOS runners have no GPU: 3D output is optional there
-      - name: Run the 49 integration examples (incl. 3D physics and HIL)
+      - name: Run the 55 integration examples (incl. 3D physics and HIL)
         env:
           VBROBOT_REQUIRE_CORE: "1"
         run: python -B -m unittest discover -s tests/examples -v
@@ -89,7 +89,7 @@ jobs:
       - name: Python SBC client against the C virtual MCU protocol
         shell: bash
         run: |
-          for app in sine crawl drive sweep; do
+          for app in sine crawl drive sweep walk4 balance pick push; do
             python -c "import subprocess,sys; from vbrobot_community import hil; p=subprocess.run([sys.executable,'hil/sbc/vbhil_client.py','--stdio','--app','$app'],input=b'',capture_output=True); m=list(hil.Receiver().feed(p.stdout)); assert m and m[0].type==hil.HELLO, m; print('$app', m[0].body)"
           done
           ./hil/build/Release/virtual_mcu.exe --app crawl < /dev/null | python -c "import sys; from vbrobot_community import hil; m=list(hil.Receiver().feed(sys.stdin.buffer.read())); assert m and m[0].type==hil.HELLO, m; print(m[0].body)"
@@ -104,9 +104,11 @@ jobs:
         include:          # every board, each with one of the sample controllers (hil/c/vbhil_apps.h)
           - {env: uno, app: sweep}
           - {env: megaatmega2560, app: crawl}
-          - {env: esp32dev, app: crawl}
+          - {env: megaatmega2560, app: push}
+          - {env: esp32dev, app: walk4}
           - {env: nucleo_f446re, app: drive}
-          - {env: pico, app: sweep}
+          - {env: nucleo_f446re, app: balance}
+          - {env: pico, app: pick}
     steps:
       - uses: actions/checkout@v4
         with:

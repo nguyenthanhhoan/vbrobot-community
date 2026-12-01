@@ -38,6 +38,33 @@ FW_VERSION = 0x010000
 CAPS = hp.CAP_POSITION | hp.CAP_VELOCITY | hp.CAP_TORQUE
 
 
+# Joint waypoints of the real-model controllers (inverse kinematics solved offline).
+PICK_WAYPOINTS = (
+    (-0.1838, 0.2697, -0.1705, -2.0676, 0.0625, 2.3326, -1.1767, 0.04),   # above the cube, gripper open
+    (-0.2237, 0.6270, -0.1156, -2.0520, 0.1498, 2.6713, -1.2365, 0.04),   # fingers around the cube
+    (-0.2237, 0.6270, -0.1156, -2.0520, 0.1498, 2.6713, -1.2365, 0.0),    # grip
+    (-0.1700, 0.2393, -0.1855, -2.0540, 0.0581, 2.2885, -1.1738, 0.0),    # lift
+    (0.2651, 0.2359, 0.0867, -2.0542, -0.0269, 2.2891, -0.4182, 0.0),     # above the target
+    (0.2852, 0.6116, 0.0589, -2.0573, -0.0741, 2.6670, -0.3859, 0.0),     # lower
+    (0.2852, 0.6116, 0.0589, -2.0573, -0.0741, 2.6670, -0.3859, 0.04),    # release
+    (0.2611, 0.2673, 0.0906, -2.0678, -0.0330, 2.3337, -0.4140, 0.04),    # clear
+    (0.0, 0.0, 0.0, -1.5708, 0.0, 1.5708, -0.7853, 0.04))                 # home
+PUSH_WAYPOINTS = (
+    (-1.1069, -1.1177, 1.6385, -2.0917, -1.5708, 0.4639),    # above the start
+    (-1.1069, -0.8185, 1.7442, -2.4965, -1.5708, 0.4639),    # flange down behind the box
+    (-1.2791, -0.9051, 1.9410, -2.6067, -1.5708, 0.2917),    # push 1/4
+    (-1.4800, -0.9644, 2.0808, -2.6872, -1.5708, 0.0908),    # push 2/4
+    (-1.7002, -0.9961, 2.1583, -2.7330, -1.5708, -0.1294),   # push 3/4
+    (-1.9210, -0.9999, 2.1678, -2.7387, -1.5708, -0.3502),   # push 4/4
+    (-1.9211, -1.4802, 1.9755, -2.0661, -1.5708, -0.3503),   # lift
+    (-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0))       # home
+BALANCE_GAINS = (0.5, 0.04, 0.0, 0.0, 0.5, 0.04)   # ankle, hip pitch, hip roll: rad per rad tilt, per rad/s
+#                 hip yaw, roll, pitch, knee, ankle (x2), torso, shoulder pitch, roll, yaw, elbow (x2)
+BALANCE_KP = (400, 400, 400, 600, 400) * 2 + (300,) + (100, 100, 50, 50) * 2    # N m / rad
+BALANCE_KD = (10, 10, 10, 12, 10) * 2 + (6,) + (2, 2, 1, 1) * 2                  # N m s / rad
+WAVE_ARM = -1.2                            # right shoulder roll while waving
+
+
 class Demo:
     """Same reference controller as vbhil_demo_control() in the C library."""
 
@@ -98,6 +125,7 @@ class Crawl(_App):
     """Quadruped crawl gait (mirrors crawl() in vbhil_apps.c)."""
     joints, PERIOD, STRIDE, LIFT, SWAY, DUTY, STAND_S, START_S = 12, 3.0, 0.20, 0.25, 0.04, 0.25, 3.0, 3.5
     STAND, ORDER = (0.0, -0.6, 1.2), (0.25, 0.75, 0.0, 0.5)
+    THIGH, KNEE = 1.0, 1.0      # joint sign conventions of the robot
 
     def step(self, cfg, s, t, dt):
         ramp, tg = _smooth(t / self.STAND_S), t - self.START_S
@@ -114,8 +142,15 @@ class Crawl(_App):
                     th = -self.STRIDE + 2 * self.STRIDE * (p - self.DUTY) / (1 - self.DUTY)
             for k in range(3):
                 q0 = self.q0[leg * 3 + k]
-                out.append(q0 + ramp * (self.STAND[k] - q0) + (self.SWAY * side, th, lift)[k])
+                out.append(q0 + ramp * (self.STAND[k] - q0) + (self.SWAY * side, self.THIGH * th, self.KNEE * lift)[k])
         return out
+
+
+class Walk4(Crawl):
+    """Unitree Go2 trot: diagonal leg pairs swing together (mirrors walk4() in vbhil_apps.c);
+    legs FL, FR, RL, RR x hip, thigh, calf."""
+    PERIOD, STRIDE, LIFT, SWAY, DUTY, STAND_S, START_S = 0.4, 0.15, 0.30, 0.0, 0.5, 1.0, 1.5
+    STAND, ORDER, THIGH, KNEE = (0.0, 0.9, -1.8), (0.0, 0.5, 0.5, 0.0), 1.0, -1.0
 
 
 class Drive(_App):
@@ -149,12 +184,9 @@ class Drive(_App):
         return [left, right]
 
 
-class Sweep(_App):
-    """6-axis arm sweeps an object aside on the floor, then returns home (mirrors sweep())."""
-    joints = 6
-    WAYPOINTS = ((-0.70, 0.80, 1.20, 0.0, 0.60, 0.0), (-0.70, 0.90, 1.45, 0.0, 0.60, 0.0),
-                 (0.50, 0.90, 1.45, 0.0, 0.60, 0.0), (0.50, 0.60, 1.00, 0.0, 0.60, 0.0),
-                 (0.0,) * 6, (0.0,) * 6)
+class _Waypoints(_App):
+    """Joint-space waypoint player: smooth moves at SPEED x the joint speed limit (mirrors wp_play())."""
+    WAYPOINTS, SPEED = (), 0.5
 
     def __init__(self):
         super().__init__()
@@ -162,7 +194,7 @@ class Sweep(_App):
 
     def _begin(self, cfg, start, t):
         self.start, self.t0 = list(start), t
-        self.dur = max([1.0] + [abs(w - q) / (0.5 * v) for w, q, v in
+        self.dur = max([1.0] + [abs(w - q) / (self.SPEED * v) for w, q, v in
                                 zip(self.WAYPOINTS[self.wp], start, cfg.max_velocity) if v > 0])
 
     def step(self, cfg, s, t, dt):
@@ -176,7 +208,69 @@ class Sweep(_App):
         return out
 
 
-APPS = {"sine": Demo, "crawl": Crawl, "drive": Drive, "sweep": Sweep}
+class Sweep(_Waypoints):
+    """6-axis arm sweeps an object aside on the floor, then returns home (mirrors sweep())."""
+    joints = 6
+    WAYPOINTS = ((-0.70, 0.80, 1.20, 0.0, 0.60, 0.0), (-0.70, 0.90, 1.45, 0.0, 0.60, 0.0),
+                 (0.50, 0.90, 1.45, 0.0, 0.60, 0.0), (0.50, 0.60, 1.00, 0.0, 0.60, 0.0),
+                 (0.0,) * 6, (0.0,) * 6)
+
+
+class Pick(_Waypoints):
+    """Franka Panda picks a cube up and places it 0.4 m to the side (mirrors pick()); joint 8 = gripper."""
+    joints, SPEED = 8, 0.25
+    WAYPOINTS = PICK_WAYPOINTS
+
+
+class Push(_Waypoints):
+    """UR5e lowers the flange behind a box and pushes it along the floor (mirrors push())."""
+    joints, SPEED = 6, 0.25
+    WAYPOINTS = PUSH_WAYPOINTS
+
+
+class Balance(_App):
+    """Unitree H1 balances on its IMU, squats and waves (mirrors balance() in vbhil_apps.c).
+
+    Tilt comes from a complementary filter (gyro + accelerometer); the ankles correct
+    forward / backward lean, the hip-roll joints sideways lean."""
+    joints, mode = 19, hp.TORQUE
+    KA, KDA, KH, KDH, KR, KDR = BALANCE_GAINS
+    KP, KD = BALANCE_KP, BALANCE_KD
+    SQUAT_T0, SQUAT_S, SQUAT_DEPTH, WAVE_T0, WAVE_HZ = 4.0, 6.0, 0.30, 3.0, 0.6
+
+    def __init__(self):
+        super().__init__()
+        self.pitch = self.roll = None
+
+    def step(self, cfg, s, t, dt):
+        ax, ay, az = s.accel
+        if self.pitch is None:
+            self.pitch = self.roll = 0.0
+        if ax * ax + ay * ay + az * az > 25.0:          # the accelerometer sees gravity
+            pa, ra = math.atan2(-ax, az), math.atan2(ay, az)
+            self.pitch = 0.98 * (self.pitch + s.gyro[1] * dt) + 0.02 * pa
+            self.roll = 0.98 * (self.roll + s.gyro[0] * dt) + 0.02 * ra
+        q = list(self.q0)
+        u = (t - self.SQUAT_T0) / self.SQUAT_S                      # squat: down and up again
+        depth = self.SQUAT_DEPTH * math.sin(math.pi * u) ** 2 if 0.0 < u < 1.0 else 0.0
+        for hip, knee, ankle in ((2, 3, 4), (7, 8, 9)):            # feet flat, torso upright
+            q[hip] -= depth
+            q[knee] += 2 * depth
+            q[ankle] -= depth
+            q[ankle] += self.KA * self.pitch + self.KDA * s.gyro[1]
+            q[hip] += self.KH * self.pitch + self.KDH * s.gyro[1]
+        for hip_roll in (1, 6):
+            q[hip_roll] += self.KR * self.roll + self.KDR * s.gyro[0]
+        w = _smooth((t - self.WAVE_T0) / 1.0)                       # right arm out, elbow waves
+        q[16] += w * WAVE_ARM
+        q[18] += w * 0.5 * (1 - math.cos(2 * math.pi * self.WAVE_HZ * max(t - self.WAVE_T0, 0.0)))
+        q = [min(max(v, lo), hi) for v, lo, hi in zip(q, cfg.minimum, cfg.maximum)]
+        # joint PD in torque mode, as the robot's motor drivers would run it
+        return [kp * (qt - qm) - kd * dq for kp, kd, qt, qm, dq in zip(self.KP, self.KD, q, s.position, s.velocity)]
+
+
+APPS = {"sine": Demo, "crawl": Crawl, "drive": Drive, "sweep": Sweep, "walk4": Walk4, "balance": Balance,
+        "pick": Pick, "push": Push}
 
 
 class Device:

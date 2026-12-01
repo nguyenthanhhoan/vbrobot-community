@@ -801,5 +801,107 @@
       "contact",
       "3D"
     ]
+  },
+  {
+    "file": "50_real3d_robot_gallery.py",
+    "profile": "multi",
+    "title": {
+      "vi": "Thư viện 5 robot thật dạng 3D",
+      "en": "Gallery of five real robots in 3D"
+    },
+    "summary": {
+      "vi": "Nhập mô hình MJCF thật của Unitree Go2, H1, UR5e, Franka Panda, TIAGo (lưới 3D, khối lượng, quán tính, giới hạn khớp đo thật) bằng import_model; mỗi robot giữ tư thế home, Go2 đứng với đủ trọng lượng trên 4 chân; ảnh 3D từng robot.",
+      "en": "Imports the real MJCF models of the Unitree Go2, H1, UR5e, Franka Panda and TIAGo (meshes, measured masses, inertias, joint limits) with import_model; each holds its home pose, the Go2 stands with its full weight on four feet; a 3D image of each."
+    },
+    "tags": [
+      "import_model",
+      "real model",
+      "3D"
+    ]
+  },
+  {
+    "file": "51_hil_real_quadruped_trot.py",
+    "profile": "quadruped",
+    "title": {
+      "vi": "HIL: Go2 thật chạy nước kiệu",
+      "en": "HIL: the real Go2 trots"
+    },
+    "summary": {
+      "vi": "walk4() trên vi điều khiển nhận 12 encoder, IMU, lực 4 chân mỗi 10 ms và trả 12 góc đặt; cặp chân chéo đánh nhịp 0,2 s, robot đi > 1,5 m thẳng hướng.",
+      "en": "walk4() on the board gets 12 encoders, IMU and four foot forces every 10 ms and returns 12 targets; diagonal pairs swing every 0.2 s and the robot trots > 1.5 m straight."
+    },
+    "tags": [
+      "HilBridge",
+      "real model",
+      "gait"
+    ]
+  },
+  {
+    "file": "52_hil_real_humanoid_balance.py",
+    "profile": "humanoid",
+    "title": {
+      "vi": "HIL: H1 thật giữ thăng bằng, chịu đẩy, ngồi xổm",
+      "en": "HIL: the real H1 balances, takes a shove, squats"
+    },
+    "summary": {
+      "vi": "balance() chạy chế độ mô-men 200 Hz: lọc bù gyro + gia tốc kế ước lượng góc nghiêng, PD từng khớp; chịu cú đẩy 40 N, ngồi xổm 15 cm, vẫy tay, thân nghiêng < 15°.",
+      "en": "balance() runs in torque mode at 200 Hz: a gyro + accelerometer complementary filter estimates the tilt, PD per joint; it takes a 40 N shove, squats 15 cm and waves with < 15° tilt."
+    },
+    "tags": [
+      "HilBridge",
+      "torque",
+      "balance"
+    ]
+  },
+  {
+    "file": "53_hil_real_arm_pick_place.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "HIL: Franka Panda thật gắp và đặt khối hộp",
+      "en": "HIL: the real Franka Panda picks and places a cube"
+    },
+    "summary": {
+      "vi": "pick() phát bảng điểm khớp (IK giải trước) cho 7 khớp + tay gắp; khối 100 g được kẹp bằng lực tiếp xúc thật, nhấc, mang 0,4 m và đặt đúng đích (< 2 cm).",
+      "en": "pick() plays joint waypoints (IK solved offline) for 7 joints + gripper; the 100 g cube is held by real contact forces, lifted, carried 0.4 m and set down on target (< 2 cm)."
+    },
+    "tags": [
+      "HilBridge",
+      "gripper",
+      "real model"
+    ]
+  },
+  {
+    "file": "54_hil_real_arm_push.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "HIL: UR5e thật đẩy hộp trên sàn",
+      "en": "HIL: the real UR5e pushes a box across the floor"
+    },
+    "summary": {
+      "vi": "push() hạ mặt bích sau hộp 1 kg và đẩy theo 4 đoạn thẳng ở độ cao 6 cm; hộp trượt > 0,25 m bằng lực tiếp xúc, cảm biến lực cổ tay ghi lực đẩy, tay máy về home.",
+      "en": "push() lowers the flange behind a 1 kg box and pushes it in four straight segments at 6 cm height; the box slides > 0.25 m by contact force, the wrist sensor logs the push, the arm returns home."
+    },
+    "tags": [
+      "HilBridge",
+      "force-torque",
+      "real model"
+    ]
+  },
+  {
+    "file": "55_hil_real_mobile_square.py",
+    "profile": "mobile",
+    "title": {
+      "vi": "HIL: TIAGo thật chạy hình vuông theo gyro",
+      "en": "HIL: the real TIAGo drives a gyro square"
+    },
+    "summary": {
+      "vi": "Cùng mã drive() như ví dụ 48 lái robot 73 kg: 2 bánh chủ động, 4 bánh tự lựa, thân/tay khoá; quay 90° theo gyro, khép kín hình vuông (< 5 cm).",
+      "en": "The same drive() code as example 48 drives the 73 kg robot: two driven wheels, four casters, torso and arm locked; 90° turns on the gyro close the square (< 5 cm)."
+    },
+    "tags": [
+      "HilBridge",
+      "IMU",
+      "real model"
+    ]
   }
 ]

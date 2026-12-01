@@ -411,10 +411,10 @@ def simulator(lang, profs):
 
 
 EX_INSTALL = (f"git clone {REPO}.git && cd vbrobot-community\n"
-              "python3 -m pip install ./sdk mujoco vbrobot-core==1.2.0 \\\n"
-              f"  --find-links {REPO}/releases/expanded_assets/core-v1.2.0\n"
+              "python3 -m pip install ./sdk mujoco vbrobot-core==1.3.0 \\\n"
+              f"  --find-links {REPO}/releases/expanded_assets/core-v1.3.0\n"
               "python3 examples/01_industrial_pick_and_place.py\n"
-              "python3 -m unittest discover -s tests/examples -v   # all 49, as CI does")
+              "python3 -m unittest discover -s tests/examples -v   # all 55, as CI does")
 
 
 def examples(lang, profs):
@@ -497,7 +497,8 @@ def code_tabs(entries, key, t):
 
 def physics3d(lang):
     t, t3 = UI[lang], C3.T[lang]
-    hero_title, hero_body = t3["videos"][C3.VIDEOS[0][0]]
+    hero_stem = C3.REAL_VIDEOS[0][0]
+    hero_title, hero_body = t3["videos"][hero_stem]
     hero = (f'<section class="hero hero-3d"><div class="wrap hero-grid"><div class="hero-copy"><p class="kicker">{E(t3["kicker"])}</p>'
             f'<h1>{E(t3["title"])}</h1><p class="lead">{E(t3["lead"])}</p>'
             f'<div class="actions"><a class="btn primary" href="#start">{E(t3["cta_start"])}</a>'
@@ -505,8 +506,8 @@ def physics3d(lang):
             f'<p class="chips"><span class="chip">MuJoCo 3</span><span class="chip">ESP32 · STM32 · Arduino · RP2040</span>'
             f'<span class="chip">Raspberry Pi · Jetson</span><span class="chip">Linux · macOS</span></p></div>'
             f'<figure class="hero-visual"><div class="window"><div class="window-bar"><span></span><span></span><span></span>'
-            f'<b>{E(hero_title)}</b></div><video autoplay muted loop playsinline preload="metadata" poster="{BASE}media/{C3.VIDEOS[0][0]}.jpg" '
-            f'width="960" height="540"><source src="{BASE}media/{C3.VIDEOS[0][0]}.mp4" type="video/mp4"></video></div>'
+            f'<b>{E(hero_title)}</b></div><video autoplay muted loop playsinline preload="metadata" poster="{BASE}media/{hero_stem}.jpg" '
+            f'width="960" height="540"><source src="{BASE}media/{hero_stem}.mp4" type="video/mp4"></video></div>'
             f'<figcaption class="muted small">{E(t3["hero_caption"])}</figcaption></figure></div></section>')
     features = "".join(f'<div class="feature">{icon(ic)}<h3>{E(a)}</h3><p>{E(b)}</p></div>' for ic, a, b in t3["features"])
     names = {p: p for p, _, _ in C3.ROBOTS}
@@ -514,7 +515,13 @@ def physics3d(lang):
         f'<figure class="robot-card"><img src="{BASE}media/robot-{p}.jpg" width="640" height="400" loading="lazy" alt="{E(p)}">'
         f'<figcaption><b>{E(names[p])}</b><span>{n} {E(t3["joints"])} · {m:g} {E(t3["mass"])}</span></figcaption></figure>'
         for p, n, m in C3.ROBOTS)
-    videos = "".join(video_card(stem, script, *t3["videos"][stem], t3, lang) for stem, script in C3.VIDEOS[1:])
+    videos = "".join(video_card(stem, script, *t3["videos"][stem], t3, lang) for stem, script in C3.VIDEOS)
+    real = "".join(
+        f'<figure class="robot-card"><img src="{BASE}media/real-{n}.jpg" width="640" height="360" loading="lazy" alt="{E(title)}">'
+        f'<figcaption><b>{E(title)}</b><span>{E(j)} {E(t3["real_joints"])} · {m:g} {E(t3["mass"])}</span>'
+        f'<span><code>{E(app)}</code> · {E(lic)}</span></figcaption></figure>'
+        for n, title, j, m, app, lic in C3.REAL)
+    real_videos = "".join(video_card(stem, script, *t3["videos"][stem], t3, lang) for stem, script in C3.REAL_VIDEOS[1:])
     arch = "".join(f'<li><span class="num">{i + 1}</span><h3>{E(a)}</h3><p>{E(b)}</p></li>' for i, (a, b) in enumerate(t3["arch_steps"]))
     head = "".join(f"<th scope=\"col\">{E(h)}</th>" for h in t3["boards_head"])
     rows = "".join("<tr>" + "".join(f"<td>{E(c) if k != 1 else '<code>' + E(c) + '</code>'}</td>" for k, c in enumerate(r)) + "</tr>"
@@ -538,18 +545,22 @@ def physics3d(lang):
 <div class="feature-grid">{features}</div></div></section>
 <section id="robots"><div class="wrap"><div class="section-head"><h2>{E(t3['robots_title'])}</h2><p>{E(t3['robots_body'])}</p></div>
 <div class="robot-grid">{robots}</div></div></section>
-<section id="videos" class="band"><div class="wrap"><div class="section-head"><h2>{E(t3['videos_title'])}</h2><p>{E(t3['videos_body'])}</p></div>
+<section id="real" class="band"><div class="wrap"><div class="section-head"><h2>{E(t3['real_title'])}</h2><p>{E(t3['real_body'])}</p></div>
+<div class="robot-grid real-grid">{real}</div>
+<h3 class="sub-head">{E(t3['real_videos_title'])}</h3><div class="video-grid">{real_videos}</div>
+<p class="muted small">{E(t3['real_note'])} <a href="{REPO}/tree/main/models">models/</a></p></div></section>
+<section id="videos"><div class="wrap"><div class="section-head"><h2>{E(t3['videos_title'])}</h2><p>{E(t3['videos_body'])}</p></div>
 <div class="video-grid">{videos}</div></div></section>
-<section id="hil"><div class="wrap"><div class="section-head"><h2>{E(t3['arch_title'])}</h2><p>{E(t3['arch_body'])}</p></div>
+<section id="hil" class="band"><div class="wrap"><div class="section-head"><h2>{E(t3['arch_title'])}</h2><p>{E(t3['arch_body'])}</p></div>
 {hil_diagram(t3)}<ol class="flow flow-5">{arch}</ol></div></section>
-<section id="boards" class="band"><div class="wrap"><div class="section-head"><h2>{E(t3['boards_title'])}</h2><p>{E(t3['boards_body'])}</p></div>
+<section id="boards"><div class="wrap"><div class="section-head"><h2>{E(t3['boards_title'])}</h2><p>{E(t3['boards_body'])}</p></div>
 <div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>
 <h3 class="sub-head">{E(t3['apps_title'])}</h3><p class="muted">{E(t3['apps_body'])}</p><ul class="app-list">{apps}</ul></div></section>
-<section id="start"><div class="wrap"><div class="section-head"><h2>{E(t3['guide_title'])}</h2><p>{E(t3['guide_body'])}</p></div>
+<section id="start" class="band"><div class="wrap"><div class="section-head"><h2>{E(t3['guide_title'])}</h2><p>{E(t3['guide_body'])}</p></div>
 <ol class="guide-steps">{steps}</ol></div></section>
-<section id="api-3d" class="band"><div class="wrap"><div class="section-head"><h2>{E(t3['code_title'])}</h2><p>{E(t3['code_body'])}</p></div>
-{code_tabs([("HIL + 3D", C3.HOST_PY, "python", "host.py"), ("Video", C3.RENDER_PY, "python", "record.py")], "api3d", t)}</div></section>
-<section id="trouble"><div class="wrap"><div class="section-head"><h2>{E(t3['trouble_title'])}</h2></div>
+<section id="api-3d"><div class="wrap"><div class="section-head"><h2>{E(t3['code_title'])}</h2><p>{E(t3['code_body'])}</p></div>
+{code_tabs([("HIL + 3D", C3.HOST_PY, "python", "host.py"), ("Real model", C3.IMPORT_PY, "python", "import_real.py"), ("Video", C3.RENDER_PY, "python", "record.py")], "api3d", t)}</div></section>
+<section id="trouble" class="band"><div class="wrap"><div class="section-head"><h2>{E(t3['trouble_title'])}</h2></div>
 <div class="table-wrap"><table><thead><tr>{th}</tr></thead><tbody>{trouble}</tbody></table></div></div></section>
 <section class="cta-band"><div class="wrap cta-inner"><div><h2>{E(t3['cta_title'])}</h2><p>{E(t3['cta_body'])}</p></div>
 <div class="actions"><a class="btn primary" href="{REPO}/tree/main/hil">{E(t3['cta_repo'])}</a>

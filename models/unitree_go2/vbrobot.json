@@ -1,0 +1,45 @@
+{
+  "name": "go2",
+  "title": "Unitree Go2",
+  "type": "quadruped",
+  "family": "quadruped",
+  "file": "go2.xml",
+  "joints": [
+    "FL_hip_joint",
+    "FL_thigh_joint",
+    "FL_calf_joint",
+    "FR_hip_joint",
+    "FR_thigh_joint",
+    "FR_calf_joint",
+    "RL_hip_joint",
+    "RL_thigh_joint",
+    "RL_calf_joint",
+    "RR_hip_joint",
+    "RR_thigh_joint",
+    "RR_calf_joint"
+  ],
+  "velocity": {
+    "*_hip_joint": 30.1,
+    "*_thigh_joint": 30.1,
+    "*_calf_joint": 15.7
+  },
+  "contacts": [
+    "FL",
+    "FR",
+    "RL",
+    "RR"
+  ],
+  "imu_body": "base",
+  "home": "home",
+  "app": "walk4",
+  "mode": "position",
+  "source": {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "79a68d43c43bf2a2b281495be4c0fe7759506db2",
+    "path": "unitree_go2",
+    "license": "BSD-3-Clause",
+    "copyright": "HangZhou YuShu TECHNOLOGY CO.,LTD. (Unitree Robotics)",
+    "modified": "no -- files copied unchanged; unused assets left out"
+  },
+  "period_s": 0.01
+}

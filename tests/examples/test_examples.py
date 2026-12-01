@@ -29,11 +29,19 @@ def core_has_physics():
             and importlib.util.find_spec("vbrobot.physics") is not None)
 
 
+def core_has_real_models():
+    """Real-model examples (50-55) need vbrobot-core >= 1.3.0 (import_model) and MuJoCo."""
+    if not core_has_physics():
+        return False
+    import vbrobot.physics
+    return hasattr(vbrobot.physics, "import_model")
+
+
 class CatalogTests(unittest.TestCase):
     def test_catalog_matches_scripts(self):
         catalog = json.loads((EXAMPLES / "catalog.json").read_text(encoding="utf-8"))
         self.assertEqual([item["file"] for item in catalog], [p.name for p in SCRIPTS])
-        self.assertEqual(len(SCRIPTS), 49)
+        self.assertEqual(len(SCRIPTS), 55)
         for item in catalog:
             with self.subTest(item=item["file"]):
                 self.assertEqual(set(item), {"file", "profile", "title", "summary", "tags"})
@@ -46,7 +54,8 @@ class CatalogTests(unittest.TestCase):
             self.assertIn(f"({script.name})", readme)
 
     def test_examples_use_public_api_only(self):
-        for script in [*SCRIPTS, EXAMPLES / "bridge.py", EXAMPLES / "sil_bridge.py", EXAMPLES / "physics_bridge.py", EXAMPLES / "view3d.py"]:
+        for script in [*SCRIPTS, EXAMPLES / "bridge.py", EXAMPLES / "sil_bridge.py", EXAMPLES / "physics_bridge.py",
+                       EXAMPLES / "view3d.py", EXAMPLES / "real_models.py"]:
             source = script.read_text(encoding="utf-8")
             with self.subTest(script=script.name):
                 for module in re.findall(r"^\s*(?:from|import)\s+(vbrobot[\w.]*)", source, re.M):
@@ -62,15 +71,18 @@ class ExampleRuns(unittest.TestCase):
         env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
         sil = REQUIRE_CORE or core_has_sil()
         phys = REQUIRE_CORE or core_has_physics()
+        real = REQUIRE_CORE or core_has_real_models()
         with tempfile.TemporaryDirectory() as cwd:
             for script in SCRIPTS:
                 with self.subTest(example=script.name):
                     if "_sil_" in script.name and not sil:
                         self.skipTest("SILSDK examples need vbrobot-core >= 1.1.0")
+                    if "_real" in script.name and not real:
+                        self.skipTest("real-model examples need vbrobot-core >= 1.3.0 and mujoco")
                     if ("_physics_" in script.name or "_hil_" in script.name or "_3d_" in script.name) and not phys:
                         self.skipTest("physics/HIL examples need vbrobot-core >= 1.2.0 and mujoco")
                     proc = subprocess.run([sys.executable, str(script)], cwd=cwd, env=env,
-                                          capture_output=True, text=True, timeout=120)
+                                          capture_output=True, text=True, timeout=180)
                     self.assertEqual(proc.returncode, 0, proc.stdout[-2000:] + proc.stderr[-2000:])
                     self.assertEqual(proc.stdout.strip().splitlines()[-1], "RESULT: OK")
                     self.assertIn('"physical_release_allowed": false', proc.stdout)

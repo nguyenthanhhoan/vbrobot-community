@@ -1,1 +1,3 @@
 hil/c/golden_vectors.txt text eol=lf
+# robot model files (meshes, MJCF) are vendored byte-for-byte: no line-ending conversion
+models/** -text

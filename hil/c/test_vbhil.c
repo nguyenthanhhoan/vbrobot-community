@@ -296,6 +296,62 @@ static void test_apps(void) {
     }
     CHECK(fabsf(first + 0.70f) < 1e-3f);
     for (unsigned j = 0; j < 6; ++j) CHECK(fabsf(cmd.value[j]) < 1e-4f);
+
+    /* walk4 (Go2): stands at (0, 0.9, -1.8), then diagonal pairs swing together */
+    CHECK(vbhil_app_from_name("walk4") == VBHIL_APP_WALK4 && vbhil_app_from_name("push") == VBHIL_APP_PUSH);
+    app_config(&cfg, 12, VBHIL_POSITION, 3.0f, 30.0f);
+    vbhil_app_init(&app, VBHIL_APP_WALK4);
+    float apart = 0.0f;
+    for (uint32_t k = 0; k < 400; ++k) {
+        s.tick = k;
+        vbhil_app_control(&app, &cfg, &s, &cmd);
+        if (k == 140) CHECK(fabsf(cmd.value[1] - 0.9f) < 1e-3f && fabsf(cmd.value[2] + 1.8f) < 1e-3f);
+        if (k > 160) { /* fl and rr in step, fl and fr out of phase */
+            CHECK(fabsf(cmd.value[1] - cmd.value[10]) < 1e-5f && fabsf(cmd.value[2] - cmd.value[11]) < 1e-5f);
+            if (fabsf(cmd.value[1] - cmd.value[4]) > apart) apart = fabsf(cmd.value[1] - cmd.value[4]);
+        }
+    }
+    CHECK(apart > 0.25f);
+
+    /* pick (Panda): grips with the 8th joint and finishes open at home */
+    app_config(&cfg, 8, VBHIL_POSITION, 3.0f, 2.0f);
+    cfg.min[7] = 0.0f;
+    cfg.max[7] = 0.04f;
+    cfg.max_velocity[7] = 0.1f;
+    vbhil_app_init(&app, VBHIL_APP_PICK);
+    int gripped = 0;
+    for (uint32_t k = 0; k < 6000; ++k) {
+        s.tick = k;
+        vbhil_app_control(&app, &cfg, &s, &cmd);
+        if (app.wp == 3 && cmd.value[7] == 0.0f) gripped = 1;
+    }
+    CHECK(gripped && app.wp == 8);
+    CHECK(fabsf(cmd.value[3] + 1.5708f) < 1e-3f && fabsf(cmd.value[7] - 0.04f) < 1e-4f);
+
+    /* balance (H1): torque mode; holds the start pose with joint PD, leans the ankles into a tilt */
+    app_config(&cfg, 19, VBHIL_TORQUE, 3.0f, 10.0f);
+    cfg.period_us = 4000;
+    memset(&s, 0, sizeof s);
+    s.accel[2] = 9.81f;
+    vbhil_app_init(&app, VBHIL_APP_BALANCE);
+    s.tick = 0;
+    vbhil_app_control(&app, &cfg, &s, &cmd);
+    for (unsigned j = 0; j < 19; ++j) CHECK(cmd.value[j] == 0.0f); /* on target, upright, still */
+    s.accel[0] = -0.5f;                                        /* leaning forward */
+    for (uint32_t k = 1; k < 200; ++k) {
+        s.tick = k;
+        vbhil_app_control(&app, &cfg, &s, &cmd);
+    }
+    CHECK(app.pitch > 0.02f && cmd.value[4] > 0.0f && cmd.value[9] > 0.0f);
+    s.position[3] = 0.1f;                                      /* knee off target: PD pulls it back */
+    s.tick = 200;
+    vbhil_app_control(&app, &cfg, &s, &cmd);
+    CHECK(cmd.value[3] < -50.0f);
+    app_config(&cfg, 19, VBHIL_POSITION, 3.0f, 10.0f);         /* needs torque mode: holds still */
+    vbhil_app_init(&app, VBHIL_APP_BALANCE);
+    s.tick = 0;
+    vbhil_app_control(&app, &cfg, &s, &cmd);
+    CHECK(cmd.value[3] == 0.1f);
 }
 
 int main(int argc, char **argv) {

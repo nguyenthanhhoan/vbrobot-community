@@ -44,6 +44,15 @@ virtual MCU (`--app NAME`) and the SBC client (`--app NAME`; Python mirror):
 | `crawl` | quadruped (12 joints) · position | stands up, sways and crawls forward one leg at a time |
 | `drive` | diff-drive base (2 wheels) · velocity | drives a square, heading held on the IMU gyro |
 | `sweep` | 6-axis arm · position | lowers the flange to the floor, sweeps an object aside, returns home |
+| `walk4` | real Unitree Go2 (12 joints) · position | stands up and trots: diagonal leg pairs swing together |
+| `balance` | real Unitree H1 (19 joints) · **torque**, 200 Hz | complementary-filter tilt estimate, ankle and hip-roll balance, joint PD; squats and waves |
+| `pick` | real Franka Panda (7 + gripper) · position | picks a cube up from the floor and places it 0.4 m away |
+| `push` | real UR5e (6 joints) · position | lowers the flange behind a box and pushes it along the floor |
+
+The last four drive the real robot models in [`../models`](../models) (joint order as in
+each model's `vbrobot.json`); the TIAGo mobile robot runs `drive`. Boards built for few
+joints leave out what does not fit (the Arduino Uno, 6 joints: no `crawl` / `walk4` /
+`pick` / `balance`).
 
 ```bash
 # firmware: choose the controller at build time (the compiler prints "sample controller: crawl")
@@ -64,11 +73,23 @@ python examples/48_hil_3d_mobile_square.py --udp 192.168.1.50:9870             #
                                                                                # vbhil_client.py --udp-listen 9870 --app drive
 ```
 
+## Real robot models / Mô hình robot thật
+
+Examples 50–55 run these controllers on the published models of real robots (Unitree Go2
+and H1, UR5e, Franka Panda, TIAGo — `models/`, imported with `import_model()` of
+`vbrobot-core` ≥ 1.3.0). Ví dụ 50–55 chạy bộ điều khiển mẫu trên mô hình robot thật.
+
+```bash
+python examples/52_hil_real_humanoid_balance.py                            # virtual MCU, video
+python examples/51_hil_real_quadruped_trot.py --port /dev/ttyUSB0 --board esp32
+python examples/53_hil_real_arm_pick_place.py --udp 192.168.1.50:9870      # vbhil_client.py --app pick
+```
+
 ## Quick start / Bắt đầu nhanh
 
 ```bash
 pip install mujoco ./sdk
-pip install vbrobot-core==1.2.0 --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.2.0
+pip install vbrobot-core==1.3.0 --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.3.0
 
 # build the virtual MCU (optional; examples fall back to the Python client)
 cmake -S hil -B hil/build && cmake --build hil/build && ctest --test-dir hil/build
@@ -131,7 +152,8 @@ Write your controller in `user_control()` (`firmware/src/main.cpp`) or `control(
   limits, overspeed, following error (stall), contact force limit, non-finite state,
   missed commands or lost link.
 * **Robots**: industrial arms, linear gantries, differential-drive bases, quadrupeds,
-  humanoids (any subset of the 42-joint layout), floating base or on a test stand.
+  humanoids (any subset of the 42-joint layout), floating base or on a test stand —
+  or any real robot imported from its MuJoCo MJCF file with meshes (`import_model`).
 
 Simulation only — `physical_release_allowed` is always false; the bridge never
 drives a physical actuator.

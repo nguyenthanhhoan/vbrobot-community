@@ -1,22 +1,22 @@
 # VBrobot integration examples / Ví dụ tích hợp
 
-49 runnable, self-checking examples that integrate the **compiled VBrobot core**
+55 runnable, self-checking examples that integrate the **compiled VBrobot core**
 (`vbrobot-core`, import `vbrobot`) with the open **Community SDK**
 (`vbrobot_community`) for every robot profile, including 26- and 42-DOF full-size humanoids,
-plus 3D physics simulation and hardware-in-the-loop (HIL) controller testing. Simulation only —
+plus 3D physics simulation with real robot models and hardware-in-the-loop (HIL) controller testing. Simulation only —
 `physical_release_allowed` is always `false`.
 
-49 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
+55 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
 **Community SDK** mã nguồn mở cho đủ 7 profile robot, gồm robot hình người 26 và 42 bậc, cùng mô phỏng vật lý 3D
 và thử nghiệm bộ điều khiển phần cứng trong vòng lặp (HIL). Chỉ dùng cho mô phỏng.
 
 ## Run / Chạy
 
 ```bash
-python3 -m pip install ./sdk mujoco vbrobot-core==1.2.0 \
-  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.2.0
+python3 -m pip install ./sdk mujoco vbrobot-core==1.3.0 \
+  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.3.0
 python3 examples/01_industrial_pick_and_place.py      # one example
-python3 -m unittest discover -s tests/examples -v      # all 49 (as CI does)
+python3 -m unittest discover -s tests/examples -v      # all 55 (as CI does)
 ```
 
 Every example prints a JSON summary and ends with `RESULT: OK`; a failed
@@ -83,6 +83,25 @@ python3 examples/47_hil_3d_quadruped_crawl.py --port /dev/ttyUSB0 --board esp32
 `view3d.py` thêm hiển thị 3D: mỗi ví dụ xuất video vào `vbrobot-3d/` hoặc mở cửa sổ 3D
 trực tiếp với `--view`; ví dụ 47–49 chạy bộ điều khiển mẫu trên MCU ảo hoặc bo mạch thật.
 
+### Real robot models (50–55) / Mô hình robot thật
+
+[`real_models.py`](real_models.py) loads the real robots bundled in [`models/`](../models)
+-- Unitree Go2 and H1, Universal Robots UR5e, Franka Emika Panda, PAL TIAGo, from
+MuJoCo Menagerie with their licenses (see [`models/README.md`](../models/README.md)) --
+with `import_model()` of `vbrobot-core` ≥ 1.3.0. Each folder's `vbrobot.json` names
+the driven joints in controller order, speeds, contact bodies, home pose and the
+sample controller (`walk4`, `balance`, `pick`, `push`, `drive` in
+[`hil/c/vbhil_apps.c`](../hil/c/vbhil_apps.c)).
+
+```bash
+python3 examples/51_hil_real_quadruped_trot.py                   # virtual MCU, video
+python3 examples/53_hil_real_arm_pick_place.py --port /dev/ttyACM0 --board pico
+```
+
+Ví dụ 50–55 dùng mô hình robot thật (lưới 3D, khối lượng, quán tính, giới hạn khớp do
+hãng công bố) trong `models/`, nạp bằng `import_model()`; bộ điều khiển mẫu chạy trên MCU
+ảo hoặc bo mạch thật.
+
 ## Catalogue / Danh mục
 
 | # | Profile | Example / Ví dụ |
@@ -136,5 +155,11 @@ trực tiếp với `--view`; ví dụ 47–49 chạy bộ điều khiển mẫu
 | [47](47_hil_3d_quadruped_crawl.py) | `quadruped` | HIL 3D: crawl gait on the board walks the 3D quadruped — HIL 3D: dáng bò chạy trên board, robot 4 chân đi trong 3D |
 | [48](48_hil_3d_mobile_square.py) | `mobile` | HIL 3D: the board drives a square on its gyro alone — HIL 3D: board lái xe hình vuông chỉ bằng con quay |
 | [49](49_hil_3d_arm_sweep.py) | `industrial-6` | HIL 3D: the board makes the arm sweep a box across the floor — HIL 3D: board điều khiển tay máy gạt hộp trên sàn |
+| [50](50_real3d_robot_gallery.py) | `multi` | Gallery of five real robots in 3D — Thư viện 5 robot thật dạng 3D |
+| [51](51_hil_real_quadruped_trot.py) | `quadruped` | HIL: the real Go2 trots — HIL: Go2 thật chạy nước kiệu |
+| [52](52_hil_real_humanoid_balance.py) | `humanoid` | HIL: the real H1 balances, takes a shove, squats — HIL: H1 thật giữ thăng bằng, chịu đẩy, ngồi xổm |
+| [53](53_hil_real_arm_pick_place.py) | `industrial-6` | HIL: the real Franka Panda picks and places a cube — HIL: Franka Panda thật gắp và đặt khối hộp |
+| [54](54_hil_real_arm_push.py) | `industrial-6` | HIL: the real UR5e pushes a box across the floor — HIL: UR5e thật đẩy hộp trên sàn |
+| [55](55_hil_real_mobile_square.py) | `mobile` | HIL: the real TIAGo drives a gyro square — HIL: TIAGo thật chạy hình vuông theo gyro |
 
 Machine-readable catalogue: [`catalog.json`](catalog.json) (used by the website).

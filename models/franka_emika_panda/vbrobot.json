@@ -1,0 +1,42 @@
+{
+  "name": "panda",
+  "title": "Franka Emika Panda",
+  "type": "arm7_gripper",
+  "family": "industrial",
+  "file": "panda.xml",
+  "joints": [
+    "joint1",
+    "joint2",
+    "joint3",
+    "joint4",
+    "joint5",
+    "joint6",
+    "joint7",
+    "finger_joint1"
+  ],
+  "velocity": {
+    "joint[1-4]": 2.175,
+    "joint[5-7]": 2.61,
+    "finger_joint1": 0.1
+  },
+  "effort": {
+    "finger_joint1": 70
+  },
+  "contacts": [
+    "left_finger",
+    "right_finger"
+  ],
+  "tool_body": "hand",
+  "home": "home",
+  "app": "pick",
+  "mode": "position",
+  "source": {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "79a68d43c43bf2a2b281495be4c0fe7759506db2",
+    "path": "franka_emika_panda",
+    "license": "Apache-2.0",
+    "copyright": "MuJoCo Menagerie authors (Google DeepMind); robot by Franka Emika",
+    "modified": "no -- files copied unchanged; unused assets left out"
+  },
+  "period_s": 0.01
+}

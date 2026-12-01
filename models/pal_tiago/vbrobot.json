@@ -1,0 +1,36 @@
+{
+  "name": "tiago",
+  "title": "PAL Robotics TIAGo",
+  "type": "mobile",
+  "family": "mobile",
+  "file": "tiago_velocity.xml",
+  "joints": [
+    "wheel_left_joint",
+    "wheel_right_joint"
+  ],
+  "velocity": 10.0,
+  "lock": [
+    "torso_lift_joint",
+    "head_1_joint",
+    "head_2_joint",
+    "arm_1_joint",
+    "arm_2_joint",
+    "arm_3_joint",
+    "arm_4_joint",
+    "arm_5_joint",
+    "arm_6_joint",
+    "arm_7_joint"
+  ],
+  "home": "home",
+  "app": "drive",
+  "mode": "velocity",
+  "source": {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "79a68d43c43bf2a2b281495be4c0fe7759506db2",
+    "path": "pal_tiago",
+    "license": "Apache-2.0",
+    "copyright": "MuJoCo Menagerie authors (Google DeepMind); robot by PAL Robotics",
+    "modified": "no -- files copied unchanged; unused assets left out"
+  },
+  "period_s": 0.01
+}

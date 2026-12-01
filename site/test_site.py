@@ -122,17 +122,23 @@ class SiteTests(unittest.TestCase):
             self.assertTrue((build.ROOT / "examples" / script).is_file(), script)
         for profile, _, _ in build.C3.ROBOTS:
             self.assertIn(f"robot-{profile}.jpg", media)
+        for stem, script in build.C3.REAL_VIDEOS:
+            self.assertTrue({stem + ".mp4", stem + ".jpg"} <= media, stem)
+            self.assertTrue((build.ROOT / "examples" / script).is_file(), script)
+        for name, *_ in build.C3.REAL:
+            self.assertIn(f"real-{name}.jpg", media)
+            self.assertTrue(list((build.ROOT / "models").glob(f"*/vbrobot.json")))
         for lang in build.LANGS:
             html_text = (build.OUT / lang / "3d" / "index.html").read_text(encoding="utf-8")
             page = Page(build.OUT / lang / "3d" / "index.html")
-            self.assertTrue({"physics", "robots", "videos", "hil", "boards", "start", "flash", "api-3d", "trouble"} <= page.ids)
+            self.assertTrue({"physics", "robots", "real", "videos", "hil", "boards", "start", "flash", "api-3d", "trouble"} <= page.ids)
             for ref in re.findall(r'(?:src|poster)="/vbrobot-community/(media/[^"]+)"', html_text):
                 self.assertTrue((build.OUT / ref).is_file(), ref)
             self.assertIn("sim3d", Page(build.OUT / lang / "index.html").ids)
 
     def test_examples_page(self):
         items = build.examples_catalog()
-        self.assertEqual(len(items), 49)
+        self.assertEqual(len(items), 55)
         for lang in build.LANGS:
             path = build.OUT / lang / "examples" / "index.html"
             page = Page(path)

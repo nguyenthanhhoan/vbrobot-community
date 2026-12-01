@@ -295,6 +295,12 @@ tbody tr:last-child > * { border-bottom: 0; }
 .robot-card figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; padding: .75rem 1rem; }
 .robot-card figcaption b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; }
 .robot-card figcaption span { color: var(--muted); font-size: .82rem; white-space: nowrap; }
+.real-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.real-grid .robot-card img { aspect-ratio: 16 / 9; }
+.real-grid .robot-card figcaption { flex-direction: column; align-items: flex-start; gap: .2rem; }
+.real-grid .robot-card figcaption b { font-family: inherit; font-size: .95rem; }
+.real-grid .robot-card figcaption code { font-size: .8rem; }
+#real .video-grid { margin-bottom: 1rem; }
 .video-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
 @media (max-width: 860px) { .video-grid { grid-template-columns: 1fr; } }
 .video-card { margin: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; box-shadow: var(--shadow); }
