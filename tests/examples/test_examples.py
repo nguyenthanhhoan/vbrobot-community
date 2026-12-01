@@ -37,11 +37,18 @@ def core_has_real_models():
     return hasattr(vbrobot.physics, "import_model")
 
 
+def core_has_distributed():
+    if not core_has_physics():
+        return False
+    import vbrobot.physics
+    return hasattr(vbrobot.physics, "DistributedHil")
+
+
 class CatalogTests(unittest.TestCase):
     def test_catalog_matches_scripts(self):
         catalog = json.loads((EXAMPLES / "catalog.json").read_text(encoding="utf-8"))
         self.assertEqual([item["file"] for item in catalog], [p.name for p in SCRIPTS])
-        self.assertEqual(len(SCRIPTS), 55)
+        self.assertEqual(len(SCRIPTS), 56)
         for item in catalog:
             with self.subTest(item=item["file"]):
                 self.assertEqual(set(item), {"file", "profile", "title", "summary", "tags"})
@@ -72,9 +79,12 @@ class ExampleRuns(unittest.TestCase):
         sil = REQUIRE_CORE or core_has_sil()
         phys = REQUIRE_CORE or core_has_physics()
         real = REQUIRE_CORE or core_has_real_models()
+        distributed = REQUIRE_CORE or core_has_distributed()
         with tempfile.TemporaryDirectory() as cwd:
             for script in SCRIPTS:
                 with self.subTest(example=script.name):
+                    if script.name == "60_distributed_hil.py" and not distributed:
+                        self.skipTest("distributed HIL needs vbrobot-core >= 1.5.0 and mujoco")
                     if "_sil_" in script.name and not sil:
                         self.skipTest("SILSDK examples need vbrobot-core >= 1.1.0")
                     if "_real" in script.name and not real:
@@ -86,6 +96,25 @@ class ExampleRuns(unittest.TestCase):
                     self.assertEqual(proc.returncode, 0, proc.stdout[-2000:] + proc.stderr[-2000:])
                     self.assertEqual(proc.stdout.strip().splitlines()[-1], "RESULT: OK")
                     self.assertIn('"physical_release_allowed": false', proc.stdout)
+
+
+    def test_distributed_example_modes(self):
+        if not REQUIRE_CORE and not core_has_distributed():
+            self.skipTest("distributed HIL needs vbrobot-core >= 1.5.0 and mujoco")
+        script = EXAMPLES / "60_distributed_hil.py"
+        for args, robots, links in ((("--robots", "2"), 2, 6), (("--mono",), 1, 1)):
+            with self.subTest(args=args):
+                proc = subprocess.run(
+                    [sys.executable, str(script), "--ticks", "3", *args],
+                    capture_output=True, text=True, timeout=30,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                body, marker = proc.stdout.strip().rsplit("\n", 1)
+                self.assertEqual(marker, "RESULT: OK")
+                result = json.loads(body)
+                self.assertEqual(result["ticks"], 3)
+                self.assertEqual(len(result["robots"]), robots)
+                self.assertEqual(len(result["links"]), links)
 
 
 if __name__ == "__main__":

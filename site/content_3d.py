@@ -1,17 +1,14 @@
 """Content of the "3D physics & HIL" page (vi / en)."""
-from content import REPO
-
-RELEASE = f"{REPO}/releases/expanded_assets/core-v1.3.0"
+from content import CORE_ASSETS as RELEASE, CORE_VERSION, REPO
 
 INSTALL_UNIX = (f"git clone {REPO}.git && cd vbrobot-community\n"
                 "python3 -m venv .venv && . .venv/bin/activate\n"
                 "python3 -m pip install ./sdk mujoco pillow imageio imageio-ffmpeg pyserial platformio \\\n"
-                f"  vbrobot-core==1.3.0 --find-links {RELEASE}")
+                f"  vbrobot-core=={CORE_VERSION} --find-links {RELEASE}")
 INSTALL_WIN = (f"git clone {REPO}.git; cd vbrobot-community\n"
                "py -3.12 -m venv .venv; .venv\\Scripts\\activate\n"
-               "python -m pip install ./sdk mujoco pillow imageio imageio-ffmpeg pyserial platformio\n"
-               "# vbrobot-core for Windows is not published yet: run the core on Linux / macOS / WSL2,\n"
-               "# the board, firmware build and HIL client work on Windows.")
+               "python -m pip install ./sdk mujoco pillow imageio imageio-ffmpeg pyserial platformio "
+               f"vbrobot-core=={CORE_VERSION} --find-links {RELEASE}")
 RUN_3D = ("python3 examples/47_hil_3d_quadruped_crawl.py              # -> vbrobot-3d/47_hil_3d_quadruped_crawl.mp4\n"
           "python3 examples/45_3d_humanoid_squat_wave.py --hd         # 1280x720 video\n"
           "mjpython examples/45_3d_humanoid_squat_wave.py --view      # live 3D window on macOS\n"
@@ -197,7 +194,7 @@ T = {
         "guide_title": "Bắt đầu trong 6 bước",
         "guide_body": "Từ cài đặt tới chạy bộ điều khiển của bạn trên board thật — mỗi bước có lệnh chạy được.",
         "steps": [
-            ("Cài đặt", "Python 3.10–3.12, wheel vbrobot-core 1.3.0 (biên dịch, không kèm mã nguồn), MuJoCo và công cụ build firmware."),
+            ("Cài đặt", "Python 3.10–3.12, wheel vbrobot-core 1.5.0 (biên dịch, không kèm mã nguồn), MuJoCo và công cụ build firmware."),
             ("Chạy mô phỏng 3D", "Mỗi ví dụ 44–55 tự kiểm tra kết quả vật lý và xuất video vào vbrobot-3d/; --view mở cửa sổ 3D tương tác (xoay, zoom, Ctrl + kéo chuột phải để đẩy robot)."),
             ("HIL không cần phần cứng", "Build thư viện C và MCU ảo — chính mã firmware chạy trên PC. CI dùng cách này cho mọi thay đổi."),
             ("Build & nạp firmware", "Chọn board, chọn bộ điều khiển mẫu bằng VBHIL_APP; kiểm tra board bằng detect_boards() và verify_board() (bắt tay HELLO)."),
@@ -218,7 +215,7 @@ T = {
             ("verify_board báo sai board", "Firmware cũ hoặc sai môi trường: nạp lại đúng -e cho board"),
         ],
         "cta_title": "Thử bộ điều khiển trước khi có robot",
-        "cta_body": "Mã nguồn mở: giao thức HIL, thư viện C, firmware, client, 5 mô hình robot thật và 55 ví dụ. Lõi vật lý phân phối dạng biên dịch.",
+        "cta_body": "Mã nguồn mở: giao thức HIL, thư viện C, firmware, client, 5 mô hình robot thật và 56 ví dụ. Lõi vật lý phân phối dạng biên dịch.",
         "cta_repo": "Mã nguồn hil/", "cta_protocol": "Đặc tả giao thức",
         "run": "Chạy", "source": "Mã nguồn",
         "home_title": "Mô phỏng 3D vật lý & thử nghiệm vi điều khiển",
@@ -291,7 +288,7 @@ T = {
         "guide_title": "Start in 6 steps",
         "guide_body": "From installation to your own controller on a real board — every step has commands that run.",
         "steps": [
-            ("Install", "Python 3.10–3.12, the vbrobot-core 1.3.0 wheel (compiled, no source), MuJoCo and the firmware tools."),
+            ("Install", "Python 3.10–3.12, the vbrobot-core 1.5.0 wheel (compiled, no source), MuJoCo and the firmware tools."),
             ("Run the 3D simulation", "Each example 44–55 checks its physics results and writes a video to vbrobot-3d/; --view opens the interactive 3D window (rotate, zoom, Ctrl + right-drag to push the robot)."),
             ("HIL without hardware", "Build the C library and the virtual MCU — the firmware's own code running on the PC. CI does this on every change."),
             ("Build & flash the firmware", "Pick the board and the sample controller with VBHIL_APP; check the board with detect_boards() and verify_board() (HELLO handshake)."),
@@ -312,7 +309,7 @@ T = {
             ("verify_board reports another board", "Old firmware or wrong env: flash again with the right -e for the board"),
         ],
         "cta_title": "Test the controller before the robot exists",
-        "cta_body": "Open source: HIL protocol, C library, firmware, client, five real robot models and 55 examples. The physics core ships compiled.",
+        "cta_body": "Open source: HIL protocol, C library, firmware, client, five real robot models and 56 examples. The physics core ships compiled.",
         "cta_repo": "Source: hil/", "cta_protocol": "Protocol specification",
         "run": "Run", "source": "Source",
         "home_title": "3D physics simulation & microcontroller testing",

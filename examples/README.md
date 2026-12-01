@@ -1,22 +1,22 @@
 # VBrobot integration examples / Ví dụ tích hợp
 
-55 runnable, self-checking examples that integrate the **compiled VBrobot core**
+56 runnable, self-checking examples that integrate the **compiled VBrobot core**
 (`vbrobot-core`, import `vbrobot`) with the open **Community SDK**
 (`vbrobot_community`) for every robot profile, including 26- and 42-DOF full-size humanoids,
 plus 3D physics simulation with real robot models and hardware-in-the-loop (HIL) controller testing. Simulation only —
 `physical_release_allowed` is always `false`.
 
-55 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
+56 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
 **Community SDK** mã nguồn mở cho đủ 7 profile robot, gồm robot hình người 26 và 42 bậc, cùng mô phỏng vật lý 3D
 và thử nghiệm bộ điều khiển phần cứng trong vòng lặp (HIL). Chỉ dùng cho mô phỏng.
 
 ## Run / Chạy
 
 ```bash
-python3 -m pip install ./sdk mujoco vbrobot-core==1.3.0 \
-  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.3.0
+python3 -m pip install ./sdk mujoco vbrobot-core==1.5.0 \
+  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.0
 python3 examples/01_industrial_pick_and_place.py      # one example
-python3 -m unittest discover -s tests/examples -v      # all 55 (as CI does)
+python3 -m unittest discover -s tests/examples -v      # all 56 (as CI does)
 ```
 
 Every example prints a JSON summary and ends with `RESULT: OK`; a failed
@@ -104,6 +104,25 @@ hãng công bố) trong `models/`, nạp bằng `import_model()`; bộ điều k
 
 ## Catalogue / Danh mục
 
+
+### Distributed HIL (60) / HIL đa vi xử lý
+
+Example [60](60_distributed_hil.py) uses Core 1.5.0. Configure a `RobotPartition`
+per robot and one `Processor` per HIL link. Motion processors own disjoint joints.
+Observation processors receive data and acknowledge the tick. A fault, deadline
+miss or central reviewer veto stops the simulated fleet.
+
+```bash
+python3 examples/60_distributed_hil.py
+python3 examples/60_distributed_hil.py --robots 2
+python3 examples/60_distributed_hil.py --mono
+python3 examples/60_distributed_hil.py --robots 2 --mcu-program hil/build/virtual_mcu
+```
+
+Mỗi nhóm vi xử lý nhận cấu hình khớp và dữ liệu riêng. `--mono` phục vụ robot
+một vi xử lý. Xem [hướng dẫn chi tiết](https://nguyenthanhhoan.github.io/vbrobot-community/vi/docs/#distributed-hil).
+
+
 | # | Profile | Example / Ví dụ |
 |---|---|---|
 | [01](01_industrial_pick_and_place.py) | `industrial-6` | Pick-and-place with cycle time — Gắp–đặt và đo thời gian chu kỳ |
@@ -161,5 +180,6 @@ hãng công bố) trong `models/`, nạp bằng `import_model()`; bộ điều k
 | [53](53_hil_real_arm_pick_place.py) | `industrial-6` | HIL: the real Franka Panda picks and places a cube — HIL: Franka Panda thật gắp và đặt khối hộp |
 | [54](54_hil_real_arm_push.py) | `industrial-6` | HIL: the real UR5e pushes a box across the floor — HIL: UR5e thật đẩy hộp trên sàn |
 | [55](55_hil_real_mobile_square.py) | `mobile` | HIL: the real TIAGo drives a gyro square — HIL: TIAGo thật chạy hình vuông theo gyro |
+| [60](60_distributed_hil.py) | `multi` | Multi-processor HIL for one or more robots — HIL đa vi xử lý cho một hoặc nhiều robot |
 
 Machine-readable catalogue: [`catalog.json`](catalog.json) (used by the website).

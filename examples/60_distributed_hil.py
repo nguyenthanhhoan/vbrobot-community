@@ -76,7 +76,9 @@ def demo(robot_count, ticks, mono, mcu_program):
             "ticks": hil.tick, "links": ["/".join(key) for key in devices],
             "robots": {robot.name: robot.sim.time for robot in robots},
             "brains": list(brains),
+            "physical_release_allowed": False,
         }, indent=2))
+        print("RESULT: OK")
 
 
 if __name__ == "__main__":

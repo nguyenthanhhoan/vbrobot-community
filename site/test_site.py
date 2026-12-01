@@ -138,7 +138,7 @@ class SiteTests(unittest.TestCase):
 
     def test_examples_page(self):
         items = build.examples_catalog()
-        self.assertEqual(len(items), 55)
+        self.assertEqual(len(items), 56)
         for lang in build.LANGS:
             path = build.OUT / lang / "examples" / "index.html"
             page = Page(path)
@@ -151,7 +151,14 @@ class SiteTests(unittest.TestCase):
             self.assertIn("CellStopped", text)                     # bridge.py source is embedded
             self.assertIn("create_sil_guardian", text)             # sil_bridge.py source is embedded
             self.assertIn("VBHIL_VIRTUAL_MCU", text)               # physics_bridge.py source is embedded
-            self.assertIn("examples-teaser", Page(build.OUT / lang / "index.html").ids)
+            home_path = build.OUT / lang / "index.html"
+            self.assertIn("examples-teaser", Page(home_path).ids)
+            for entry in (home_path, path, build.OUT / lang / "3d" / "index.html"):
+                text = entry.read_text(encoding="utf-8")
+                self.assertIn(f"{build.BASE}{lang}/docs/#distributed-hil", text)
+                self.assertIn("Core 1.5.0", text)
+            guide = Page(build.OUT / lang / "docs" / "index.html")
+            self.assertIn("distributed-hil", guide.ids)
 
 
 if __name__ == "__main__":

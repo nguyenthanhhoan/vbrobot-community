@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 from urllib.parse import quote
 
-from content import GUIDES, INSTALL, REPO, UI
+from content import CORE_ASSETS, CORE_VERSION, GUIDES, INSTALL, REPO, UI
 import content_3d as C3
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -282,6 +282,28 @@ def layout(lang, page, content, title, description, data=None, scripts=("app.js"
 
 
 # ------------------------------------------------------------------ pages
+def distributed_intro(lang):
+    if lang == "vi":
+        title = "Một robot, nhiều vi xử lý"
+        body = ("Tách tay, chân, đế và quan sát thành các nhóm xử lý độc lập. "
+                "Trong VBrobot Core 1.5.0, DistributedHil lấy mẫu một lần mỗi robot, "
+                "gửi đồng thời cho các MCU và chỉ ghép lệnh khi cả tick hợp lệ. "
+                "Một hoặc nhiều bộ não giám sát có thể phủ quyết tick.")
+        guide, example = "Đọc hướng dẫn và cấu hình", "Xem ví dụ chạy hai robot"
+    else:
+        title = "One robot, multiple processors"
+        body = ("Split arms, legs, base and observation into independent processor groups. "
+                "In VBrobot Core 1.5.0, DistributedHil samples each robot once, "
+                "exchanges data with all MCUs concurrently and combines only complete, valid ticks. "
+                "One or more central reviewers can veto a tick.")
+        guide, example = "Read the configuration guide", "See the two-robot example"
+    return (f'<section class="band"><div class="wrap"><div class="section-head">'
+            f'<h2>{E(title)}</h2><p>{E(body)}</p></div><div class="actions">'
+            f'<a class="btn primary" href="{url(lang, "docs", "distributed-hil")}">{E(guide)}</a>'
+            f'<a class="btn" href="{url(lang, "examples", "ex-60")}">{E(example)}</a>'
+            f'</div></div></section>')
+
+
 def home(lang, items, profs):
     t = UI[lang]
     out = []
@@ -303,6 +325,8 @@ def home(lang, items, profs):
                f'<a class="btn" href="{url(lang, "physics", "start")}">{E(t3["cta_flash"])}</a></div></div>'
                f'<video autoplay muted loop playsinline preload="metadata" poster="{BASE}media/{C3.VIDEOS[0][0]}.jpg" width="960" height="540" '
                f'aria-label="{E(t3["hero_caption"])}"><source src="{BASE}media/{C3.VIDEOS[0][0]}.mp4" type="video/mp4"></video></div></section>')
+
+    out.append(distributed_intro(lang))
 
     cards = "".join(
         f'<a class="profile-card" href="{url(lang, "simulator", "p-" + p["name"])}">'
@@ -411,10 +435,10 @@ def simulator(lang, profs):
 
 
 EX_INSTALL = (f"git clone {REPO}.git && cd vbrobot-community\n"
-              "python3 -m pip install ./sdk mujoco vbrobot-core==1.3.0 \\\n"
-              f"  --find-links {REPO}/releases/expanded_assets/core-v1.3.0\n"
+              f"python3 -m pip install ./sdk mujoco vbrobot-core=={CORE_VERSION} \\\n"
+              f"  --find-links {CORE_ASSETS}\n"
               "python3 examples/01_industrial_pick_and_place.py\n"
-              "python3 -m unittest discover -s tests/examples -v   # all 55, as CI does")
+              "python3 -m unittest discover -s tests/examples -v")
 
 
 def examples(lang, profs):
@@ -441,7 +465,7 @@ def examples(lang, profs):
             f'<footer><code class="ex-cmd">examples/{E(item["file"])}</code><a href="{source}">{E(t["source"])} →</a></footer></article>')
     featured = code(read_text("examples/01_industrial_pick_and_place.py").rstrip("\n"), "python",
                     "examples/01_industrial_pick_and_place.py", t)
-    return page_head("vbrobot-core · Community SDK · SIL", t["ex_title"], t["ex_body"]) + f"""
+    return page_head(f"vbrobot-core {CORE_VERSION} · SIL", t["ex_title"], t["ex_body"]) + distributed_intro(lang) + f"""
 <section id="ex-run"><div class="wrap split"><div class="section-head"><h2>{E(t['ex_run_title'])}</h2><p>{E(t['ex_run_body'])}</p>
 <p class="callout warn">{E(t['safety'])}</p></div><div>{code(EX_INSTALL, "bash", "terminal", t)}</div></div></section>
 <section id="ex-how" class="band"><div class="wrap"><div class="section-head"><h2>{E(t['ex_how_title'])}</h2><p>{E(t['ex_how_body'])}</p></div>
@@ -509,6 +533,7 @@ def physics3d(lang):
             f'<b>{E(hero_title)}</b></div><video autoplay muted loop playsinline preload="metadata" poster="{BASE}media/{hero_stem}.jpg" '
             f'width="960" height="540"><source src="{BASE}media/{hero_stem}.mp4" type="video/mp4"></video></div>'
             f'<figcaption class="muted small">{E(t3["hero_caption"])}</figcaption></figure></div></section>')
+    hero += distributed_intro(lang)
     features = "".join(f'<div class="feature">{icon(ic)}<h3>{E(a)}</h3><p>{E(b)}</p></div>' for ic, a, b in t3["features"])
     names = {p: p for p, _, _ in C3.ROBOTS}
     robots = "".join(

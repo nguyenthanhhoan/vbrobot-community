@@ -89,7 +89,7 @@ python examples/53_hil_real_arm_pick_place.py --udp 192.168.1.50:9870      # vbh
 
 ```bash
 pip install mujoco ./sdk
-pip install vbrobot-core==1.3.0 --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.3.0
+pip install vbrobot-core==1.5.0 --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.0
 
 # build the virtual MCU (optional; examples fall back to the Python client)
 cmake -S hil -B hil/build && cmake --build hil/build && ctest --test-dir hil/build
@@ -157,3 +157,23 @@ Write your controller in `user_control()` (`firmware/src/main.cpp`) or `control(
 
 Simulation only — `physical_release_allowed` is always false; the bridge never
 drives a physical actuator.
+
+
+## Distributed HIL / HIL đa vi xử lý
+
+VBrobot Core 1.5.0 exposes `DistributedHil`, `RobotPartition` and `Processor` in
+`vbrobot.physics`. Configure a separate transport and local joint order for each
+MCU. An observer can read a subset of joints without owning them. All required
+replies must arrive for the same tick before the host applies commands.
+
+Mỗi MCU nhận cấu hình khớp cục bộ qua cùng giao thức HIL. Cài wheel Core 1.5.0,
+sau đó chạy:
+
+```bash
+python3 ../examples/60_distributed_hil.py --robots 2
+python3 ../examples/60_distributed_hil.py --robots 2 --mcu-program build/virtual_mcu
+python3 ../examples/60_distributed_hil.py --mono
+```
+
+Run the commands from `hil/`. For setup and deadline behaviour, see the
+[distributed HIL guide](https://nguyenthanhhoan.github.io/vbrobot-community/en/docs/#distributed-hil).

@@ -903,5 +903,22 @@
       "IMU",
       "real model"
     ]
+  },
+  {
+    "file": "60_distributed_hil.py",
+    "profile": "multi",
+    "title": {
+      "vi": "HIL đa vi xử lý cho một hoặc nhiều robot",
+      "en": "Multi-processor HIL for one robot or a fleet"
+    },
+    "summary": {
+      "vi": "Mỗi MCU phụ trách nhóm khớp hoặc quan sát. Host ghép phản hồi cùng tick và áp dụng quyết định của các bộ não giám sát.",
+      "en": "Each MCU owns a joint group or observes. The host combines same-tick replies and applies the central reviewers’ decisions."
+    },
+    "tags": [
+      "DistributedHil",
+      "Processor",
+      "RobotPartition"
+    ]
   }
 ]
