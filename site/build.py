@@ -435,7 +435,7 @@ def simulator(lang, profs):
 
 
 EX_INSTALL = (f"git clone {REPO}.git && cd vbrobot-community\n"
-              f"python3 -m pip install ./sdk mujoco vbrobot-core=={CORE_VERSION} \\\n"
+              f"python3 -m pip install ./sdk mujoco==3.3.7 pillow imageio imageio-ffmpeg vbrobot-core=={CORE_VERSION} \\\n"
               f"  --find-links {CORE_ASSETS}\n"
               "python3 examples/01_industrial_pick_and_place.py\n"
               "python3 -m unittest discover -s tests/examples -v")

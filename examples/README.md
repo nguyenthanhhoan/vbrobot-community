@@ -13,7 +13,7 @@ và thử nghiệm bộ điều khiển phần cứng trong vòng lặp (HIL). C
 ## Run / Chạy
 
 ```bash
-python3 -m pip install ./sdk mujoco vbrobot-core==1.5.0 \
+python3 -m pip install ./sdk mujoco==3.3.7 pillow imageio imageio-ffmpeg vbrobot-core==1.5.0 \
   --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.0
 python3 examples/01_industrial_pick_and_place.py      # one example
 python3 -m unittest discover -s tests/examples -v      # all 56 (as CI does)
