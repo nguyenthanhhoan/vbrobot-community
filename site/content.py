@@ -296,6 +296,38 @@ if __name__ == "__main__":
     unittest.main()'''
 
 GUIDES = [
+
+    {
+        "id": "distributed-hil",
+        "title": {"vi": "Mô phỏng robot với nhiều vi xử lý", "en": "Simulating robots with multiple processors"},
+        "blocks": [
+            ("p", {"vi": "VBrobot Core 1.5.0 bổ sung DistributedHil trong vbrobot.physics. Một host điều phối đồng thời nhiều liên kết HIL. Mỗi robot mô phỏng chia khớp thành các vùng chức năng như tay, chân hoặc đế. Mỗi MCU chỉ nhận thứ tự khớp, giới hạn, chu kỳ và dữ liệu của nhóm được giao.",
+                   "en": "VBrobot Core 1.5.0 adds DistributedHil to vbrobot.physics. One host coordinates independent HIL links concurrently. Each simulated robot divides its joints by function, such as arm, leg or base. Each MCU receives only the joint order, limits, period and data for its assigned group."}),
+            ("table", {
+                "vi": (["Thành phần", "Trách nhiệm"], [
+                    ["MCU chuyển động", "Đọc vị trí, vận tốc và lực của nhóm khớp. Trả COMMAND cùng tick cho đúng nhóm."],
+                    ["MCU quan sát", "Đọc các khớp đã chọn, IMU và tiếp xúc nếu bật. COMMAND xác nhận lượt đọc. FAULT phủ quyết tick."],
+                    ["Não trung tâm", "Host ghép lệnh theo tên khớp. Có thể thêm nhiều callback giám sát. Tất cả phải đồng ý để tiến tick."],
+                ]),
+                "en": (["Component", "Responsibility"], [
+                    ["Motion MCU", "Reads position, velocity and effort for its joint group and returns a same-tick COMMAND."],
+                    ["Observation MCU", "Reads selected joints, IMU and optional contacts. COMMAND acknowledges the sample. FAULT vetoes the tick."],
+                    ["Central brain", "The host merges commands by joint name. Optional named reviewers all have to approve a tick."],
+                ]),
+            }),
+            ("p", {"vi": "Khai báo một RobotPartition cho mỗi PhysicsSim và một Processor kèm Transport riêng cho từng MCU. Mỗi khớp có đúng một chủ điều khiển. Nhóm quan sát có thể đọc khớp đã được nhóm khác điều khiển. Một robot dùng một vi xử lý có thể tiếp tục chạy HilBridge hoặc gán toàn bộ khớp cho một Processor.",
+                   "en": "Create one RobotPartition for each PhysicsSim and one Processor with its own Transport per MCU. Each joint has exactly one control owner. Observer groups can read joints owned by other groups. A single-controller robot can continue using HilBridge or assign every joint to one Processor."}),
+            ("p", {"vi": "Ở mỗi tick, host lấy một mẫu mỗi robot, phát SENSOR song song, kiểm tra session và tick trên từng COMMAND rồi ghép lệnh theo cấu hình. Nhóm thiếu phản hồi, gửi FAULT, gửi lệnh sai hoặc bị não trung tâm phủ quyết sẽ chốt STOP toàn fleet mô phỏng.",
+                   "en": "At each tick the host samples each robot once, sends SENSOR concurrently, checks the session and tick of every COMMAND, then merges the values by configuration. A missing reply, FAULT, invalid command or central veto latches STOP for the simulated fleet."}),
+            ("h3", {"vi": "Chạy ví dụ", "en": "Run the example"}),
+            ("p", {"vi": "Dùng Python có vbrobot-core 1.5.0 và MuJoCo 3.3.7. Mỗi MCU trong ví dụ chạy ở một tiến trình riêng. Chế độ mặc định dùng ba MCU cho một cánh tay. Hai cánh tay chạy chung sáu liên kết.",
+                   "en": "Use Python with vbrobot-core 1.5.0 and MuJoCo 3.3.7. Each MCU in the example runs in a separate process. The default uses three MCUs on one arm. Two arms share the scheduler across six links."}),
+            ("code", "bash", "python examples/60_distributed_hil.py\npython examples/60_distributed_hil.py --robots 2\npython examples/60_distributed_hil.py --mono\npython examples/60_distributed_hil.py --robots 2 --mcu-program hil/build/virtual_mcu"),
+            ("warn", {"vi": "Dùng transport HIL tin cậy trong phòng lab. HIL kiểm tra lỗi khung và session. Khi đi qua mạng không tin cậy, cần tích hợp lớp xác thực riêng. Mô phỏng chưa xác nhận thời gian thực hay vận hành cơ cấu chấp hành vật lý.",
+                     "en": "Use trusted HIL transports in the lab. HIL checks frame integrity and session identity. Untrusted networks need a separate authentication layer. Simulation does not establish real-time performance or approval to operate physical actuators."}),
+            ("source", "examples/60_distributed_hil.py", "python"),
+        ],
+    },
     dict(id="architecture", title=L("1. Kiến trúc & phạm vi", "1. Architecture & scope"), blocks=[
         ("p", L("VBrobot gồm hai phần tách biệt. **Lõi VBrobot** chứa công nghệ cốt lõi, được giữ riêng tư và chỉ phân phối dưới dạng nhị phân đã biên dịch — người dùng sử dụng được nhưng không xem được mã nguồn. **Community SDK** (repository này) là lớp mở: mọi API, công cụ và ví dụ đều đọc, sửa và mở rộng được.",
                 "VBrobot has two separate parts. The **VBrobot core** holds the core technology; it stays private and is distributed only as compiled binaries — usable, but its source is not visible. The **Community SDK** (this repository) is the open layer: every API, tool and example can be read, changed and extended.")),
