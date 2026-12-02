@@ -60,7 +60,7 @@ jobs:
           sudo apt-get install -y -q libosmesa6
           echo "MUJOCO_GL=osmesa" >> "$GITHUB_ENV"
           echo "VBROBOT_REQUIRE_3D=1" >> "$GITHUB_ENV"     # macOS runners have no GPU: 3D output is optional there
-      - name: Run the 56 integration examples (incl. 3D physics and HIL)
+      - name: Run the 60 integration examples (incl. 3D physics and HIL)
         env:
           VBROBOT_REQUIRE_CORE: "1"
         run: python -B -m unittest discover -s tests/examples -v

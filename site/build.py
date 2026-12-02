@@ -10,6 +10,7 @@ from urllib.parse import quote
 
 from content import CORE_ASSETS, CORE_VERSION, GUIDES, INSTALL, REPO, UI
 import content_3d as C3
+import content_secure as CS
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
@@ -21,7 +22,7 @@ ASSETS = ("style.css", "logo.svg", "app.js", "sim.js")
 MEDIA = SITE / "media"
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
        "media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
-PAGES = {"home": "", "simulator": "simulator/", "physics": "3d/", "docs": "docs/", "examples": "examples/", "api": "api/", "contribute": "contribute/"}
+PAGES = {"home": "", "simulator": "simulator/", "physics": "3d/", "security": "security/", "docs": "docs/", "examples": "examples/", "api": "api/", "contribute": "contribute/"}
 NL = "\n"
 
 
@@ -171,6 +172,8 @@ ICONS = {
     "lock": "M8 14h16v14H8z M11 14v-4a5 5 0 0 1 10 0v4 M16 19v4",
     "code": "M11 9l-7 7 7 7 M21 9l7 7-7 7 M18 5l-4 22",
     "users": "M11 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10z M2 28c0-5 4-8 9-8s9 3 9 8 M22 5a5 5 0 0 1 0 10 M24 20c4 1 6 4 6 8",
+    "chain": "M13 19l6-6 M10 15l-3 3a4.5 4.5 0 0 0 7 7l3-3 M22 17l3-3a4.5 4.5 0 0 0-7-7l-3 3",
+    "chip": "M9 9h14v14H9z M13 13h6v6h-6z M13 4v5 M19 4v5 M13 23v5 M19 23v5 M4 13h5 M4 19h5 M23 13h5 M23 19h5",
 }
 GITHUB = ('<svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8.6-.2 1.3-.3 2-.3s1.4.1 2 .3c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4C13.7 14.5 16 11.5 16 8c0-4.4-3.6-8-8-8z"/></svg>')
 
@@ -217,8 +220,9 @@ def page_head(kicker, title, body, extra=""):
 def layout(lang, page, content, title, description, data=None, scripts=("app.js",)):
     t = UI[lang]
     other = "en" if lang == "vi" else "vi"
-    targets = [("simulator", ""), ("physics", ""), ("docs", ""), ("examples", ""), ("home", "plugins"), ("api", ""), ("contribute", "")]
-    labels = [t["nav"][0], C3.T[lang]["nav"], *t["nav"][1:]]
+    targets = [("simulator", ""), ("physics", ""), ("security", ""), ("docs", ""), ("examples", ""), ("home", "plugins"), ("api", ""),
+               ("contribute", "")]
+    labels = [t["nav"][0], C3.T[lang]["nav"], CS.T[lang]["nav"], *t["nav"][1:]]
     nav = []
     for label, (name, frag) in zip(labels, targets):
         current = ' aria-current="page"' if name == page and not frag else ""
@@ -231,7 +235,7 @@ def layout(lang, page, content, title, description, data=None, scripts=("app.js"
     known = page if page in PAGES else "home"
     alternates = "".join(f'<link rel="alternate" hreflang="{l}" href="{url(l, known)}">' for l in LANGS) if page in PAGES else ""
     foot_links = [(url(lang, "docs"), t["nav"][1]), (url(lang, "examples"), t["nav"][2]), (url(lang, "simulator"), t["nav"][0]),
-                  (url(lang, "physics"), C3.T[lang]["nav"]), (url(lang, "api"), "API"), (url(lang, "contribute"), t["nav"][5]), (f"{REPO}/discussions", t["discussions"]), (f"{REPO}/issues", "Issues"),
+                  (url(lang, "physics"), C3.T[lang]["nav"]), (url(lang, "security"), CS.T[lang]["nav"]), (url(lang, "api"), "API"), (url(lang, "contribute"), t["nav"][5]), (f"{REPO}/discussions", t["discussions"]), (f"{REPO}/issues", "Issues"),
                   (f"{REPO}/blob/main/SECURITY.md", "Security"), (f"{REPO}/blob/main/CODE_OF_CONDUCT.md", "Code of Conduct"),
                   (f"{REPO}/blob/main/LICENSE", "Apache-2.0")]
     footer_nav = "".join(f'<a href="{h}">{E(l)}</a>' for h, l in foot_links)
@@ -592,6 +596,81 @@ def physics3d(lang):
 <a class="btn" href="{REPO}/blob/main/hil/PROTOCOL.md">{E(t3['cta_protocol'])}</a></div></div></section>"""
 
 
+def secure_diagram(ts):
+    items = "".join(f'<text x="742" y="{176 + 30 * i}" class="d-item">• {E(v)}</text>' for i, v in enumerate(ts["diagram_part_items"]))
+    nodes = (f'<rect x="20" y="120" width="200" height="150" rx="16" class="d-box pc"/>'
+             f'<text x="40" y="160" class="d-title">{E(ts["diagram_centre"])}</text><text x="40" y="190" class="d-item">vbc1-…</text>'
+             f'<rect x="380" y="100" width="190" height="80" rx="14" class="d-box board"/>'
+             f'<text x="398" y="135" class="d-title">{E(ts["diagram_robot"])} A</text><text x="398" y="162" class="d-item">vbr1-…</text>'
+             f'<rect x="380" y="220" width="190" height="80" rx="14" class="d-box board"/>'
+             f'<text x="398" y="255" class="d-title">{E(ts["diagram_robot"])} B</text><text x="398" y="282" class="d-item">vbr1-…</text>'
+             f'<rect x="720" y="110" width="160" height="190" rx="16" class="d-box pc"/>'
+             f'<text x="742" y="146" class="d-title">{E(ts["diagram_parts"])}</text>{items}')
+    links = ('<line x1="222" y1="170" x2="376" y2="140" class="d-line" marker-end="url(#arr2)" marker-start="url(#arr2)"/>'
+             '<line x1="222" y1="220" x2="376" y2="260" class="d-line" marker-end="url(#arr2)" marker-start="url(#arr2)"/>'
+             '<line x1="475" y1="184" x2="475" y2="216" class="d-line" marker-end="url(#arr2)" marker-start="url(#arr2)"/>'
+             '<line x1="574" y1="140" x2="716" y2="180" class="d-line" marker-end="url(#arr2)" marker-start="url(#arr2)"/>')
+    labels = (f'<text x="298" y="318" class="d-label">{E(ts["diagram_session"])}</text>'
+              f'<text x="560" y="204" class="d-note">{E(ts["diagram_peer"])}</text>'
+              f'<text x="800" y="330" class="d-label">{E(ts["diagram_bus"])}</text>')
+    ledger = (f'<rect x="20" y="20" width="860" height="52" rx="12" class="d-box ledger"/>'
+              f'<text x="450" y="52" class="d-label">{E(ts["diagram_ledger"])}</text>'
+              '<line x1="120" y1="74" x2="120" y2="116" class="d-dash"/><line x1="475" y1="74" x2="475" y2="96" class="d-dash"/>'
+              '<line x1="800" y1="74" x2="800" y2="106" class="d-dash"/>')
+    return (f'<figure class="hil-diagram secure-diagram"><svg viewBox="0 0 900 340" role="img" aria-label="{E(ts["layers_title"])}">'
+            f'<defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+            f'<path d="M0 0L10 5L0 10z" class="d-head"/></marker></defs>{ledger}{nodes}{links}{labels}</svg></figure>')
+
+
+def security(lang):
+    t, ts = UI[lang], CS.T[lang]
+    stem, script = CS.VIDEO
+    hero = (f'<section class="hero hero-3d"><div class="wrap hero-grid"><div class="hero-copy"><p class="kicker">{E(ts["kicker"])}</p>'
+            f'<h1>{E(ts["title"])}</h1><p class="lead">{E(ts["lead"])}</p>'
+            f'<div class="actions"><a class="btn primary" href="#layers">{E(ts["cta_how"])}</a>'
+            f'<a class="btn" href="#start">{E(ts["cta_try"])}</a><a class="btn ghost" href="#examples-secure">{E(ts["cta_examples"])}</a></div>'
+            f'<p class="chips"><span class="chip">Ed25519 · X25519</span><span class="chip">ChaCha20-Poly1305 · BLAKE2s</span>'
+            f'<span class="chip">UDP · TCP · MQTT · ROS 2</span><span class="chip">CAN FD · UART · SPI</span></p></div>'
+            f'<figure class="hero-visual"><div class="window"><div class="window-bar"><span></span><span></span><span></span>'
+            f'<b>{E(ts["video_title"])}</b></div><video autoplay muted loop playsinline preload="metadata" poster="{BASE}media/{stem}.jpg" '
+            f'width="960" height="540"><source src="{BASE}media/{stem}.mp4" type="video/mp4"></video></div>'
+            f'<figcaption class="muted small">{E(ts["hero_caption"])}</figcaption></figure></div></section>')
+    icons = {"ledger": "chain", "session": "lock", "bus": "chip"}
+    layers = "".join(
+        f'<article class="layer-card">{icon(icons[k])}<h3>{E(title)}</h3><p class="muted">{E(sub)}</p>'
+        f'<ul>{"".join(f"<li>{E(b)}</li>" for b in bullets)}</ul></article>'
+        for k, title, sub, bullets in ts["layers"])
+    ah = "".join(f'<th scope="col">{E(h)}</th>' for h in ts["attacks_head"])
+    arows = "".join(f"<tr><td>{E(a)}</td><td>{E(b)}</td><td><span class=\"chip\">{E(c)}</span></td></tr>" for a, b, c in ts["attacks"])
+    ph = "".join(f'<th scope="col">{E(h)}</th>' for h in ts["perf_head"])
+    prows = "".join(f"<tr><td>{E(a)}</td><td><b>{E(b)}</b></td></tr>" for a, b in ts["perf"])
+    standards = "".join(f'<span class="chip">{E(x)}</span>' for x in ts["standards"])
+    cards = "".join(
+        f'<article class="ex-card"><p class="kicker">{E(f[:2])}</p><h3>{E(ts["examples"][k][0])}</h3><p>{E(ts["examples"][k][1])}</p>'
+        f'<p class="ex-run"><code>python3 examples/{E(f)}</code><a href="{REPO}/blob/main/examples/{quote(f, safe="")}">'
+        f'{E(ts["source"])} →</a></p></article>' for f, k in CS.EXAMPLES)
+    video = video_card(stem, script, ts["video_title"], ts["video_body"], ts, lang, big=True)
+    deploy = "".join(f"<li>{E(x)}</li>" for x in ts["deploy"])
+    return hero + f"""
+<section id="layers" class="band"><div class="wrap"><div class="section-head"><h2>{E(ts['layers_title'])}</h2><p>{E(ts['layers_body'])}</p></div>
+{secure_diagram(ts)}<div class="layer-grid">{layers}</div>
+<p class="chips standards"><b>{E(ts['standards_title'])}:</b> {standards}</p></div></section>
+<section id="attacks"><div class="wrap"><div class="section-head"><h2>{E(ts['attacks_title'])}</h2><p>{E(ts['attacks_body'])}</p></div>
+<div class="table-wrap"><table><thead><tr>{ah}</tr></thead><tbody>{arows}</tbody></table></div></div></section>
+<section id="perf" class="band"><div class="wrap"><div class="section-head"><h2>{E(ts['perf_title'])}</h2><p>{E(ts['perf_body'])}</p></div>
+<div class="table-wrap"><table><thead><tr>{ph}</tr></thead><tbody>{prows}</tbody></table></div></div></section>
+<section id="examples-secure"><div class="wrap"><div class="section-head"><h2>{E(ts['examples_title'])}</h2><p>{E(ts['examples_body'])}</p></div>
+<div class="video-grid single">{video}</div><div class="ex-grid">{cards}</div></div></section>
+<section id="code-secure" class="band"><div class="wrap"><div class="section-head"><h2>{E(ts['code_title'])}</h2><p>{E(ts['code_body'])}</p></div>
+{code_tabs([("Ledger", CS.LEDGER_PY, "python", "ledger.py"), ("Session", CS.SESSION_PY, "python", "session.py"), ("Part bus", CS.BUS_PY, "python", "bus.py")], "sec", t)}</div></section>
+<section id="start"><div class="wrap"><div class="section-head"><h2>{E(ts['start_title'])}</h2><p>{E(ts['start_body'])}</p></div>
+{code(CS.INSTALL, "bash", "terminal", t)}
+<h3 class="sub-head">{E(ts['deploy_title'])}</h3><ul class="check-list">{deploy}</ul></div></section>
+<section class="cta-band"><div class="wrap cta-inner"><div><h2>{E(ts['cta_title'])}</h2><p>{E(ts['cta_body'])}</p></div>
+<div class="actions"><a class="btn primary" href="{REPO}/tree/main/examples">{E(ts['cta_repo'])}</a>
+<a class="btn" href="{REPO}/releases/tag/core-v1.5.0">{E(ts['cta_release'])}</a></div></div></section>"""
+
+
 def render_block(block, lang):
     kind = block[0]
     t = UI[lang]
@@ -686,6 +765,8 @@ def build():
             "simulator": (simulator(lang, profs), f"{t['sim_title']} — VBrobot Community", t["sim_body"], profs, sim_scripts),
             "physics": (physics3d(lang), f"{C3.T[lang]['nav']} — {C3.T[lang]['home_title']} — VBrobot Community",
                         C3.T[lang]["lead"], None, ("app.js",)),
+            "security": (security(lang), f"{CS.T[lang]['nav']} — {CS.T[lang]['title']} — VBrobot Community",
+                         CS.T[lang]["lead"], None, ("app.js",)),
             "docs": (docs(lang), f"{t['docs_title']} — VBrobot Community", t["docs_body"], None, ("app.js",)),
             "examples": (examples(lang, profs), f"{t['ex_title']} — VBrobot Community", t["ex_body"], None, ("app.js",)),
             "api": (api(lang), f"{t['api_title']} — VBrobot Community", t["api_body"], None, ("app.js",)),

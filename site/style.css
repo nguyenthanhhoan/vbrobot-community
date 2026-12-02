@@ -338,3 +338,20 @@ tbody tr:last-child > * { border-bottom: 0; }
 .teaser li { display: flex; gap: .65rem; align-items: flex-start; color: var(--ink-2); font-size: .95rem; }
 .teaser .icon { flex: none; color: var(--brand-2); margin-top: .1rem; }
 .teaser b { color: var(--ink); }
+/* security page */
+.secure-diagram svg { max-height: 360px; }
+.d-box.ledger { fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); stroke: var(--accent); }
+.d-dash { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; }
+.layer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 900px) { .layer-grid { grid-template-columns: 1fr; } }
+.layer-card { padding: 1.35rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.layer-card .icon { color: var(--brand); }
+.layer-card h3 { margin: .6rem 0 .2rem; }
+.layer-card ul { margin: .8rem 0 0; padding-left: 1.1rem; display: grid; gap: .45rem; color: var(--ink-2); font-size: .93rem; }
+.standards { margin-top: 1.4rem; flex-wrap: wrap; align-items: center; }
+.video-grid.single { grid-template-columns: 1fr; max-width: 900px; margin: 0 auto 1.6rem; }
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+.ex-card { padding: 1.2rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; }
+.ex-card h3 { margin: 0 0 .4rem; } .ex-card p { color: var(--ink-2); font-size: .93rem; }
+.ex-card .ex-run { margin-top: auto; }
+.check-list { padding-left: 1.2rem; display: grid; gap: .5rem; color: var(--ink-2); }

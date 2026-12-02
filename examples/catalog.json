@@ -905,6 +905,74 @@
     ]
   },
   {
+    "file": "56_secure_identity_ledger.py",
+    "profile": "multi",
+    "title": {
+      "vi": "Bảo mật: sổ định danh robot dạng chuỗi khối",
+      "en": "Secure link: identity ledger of a robot network"
+    },
+    "summary": {
+      "vi": "Chuỗi khối có cấp phép, khối ký bởi 2/3 cơ quan cấp: đăng ký trung tâm và 3 robot cùng từng bộ phận (định danh = hash khoá công khai), lưu–nạp–đồng bộ, thu hồi robot bị mất; 8 kiểu tấn công đều bị chặn.",
+      "en": "Permissioned hash chain, blocks signed by 2 of 3 authorities: a centre and 3 robots with every part enrolled (ids are public-key hashes), save, reload, sync, revoke a stolen robot; 8 kinds of attack refused."
+    },
+    "tags": [
+      "TrustLedger",
+      "Ed25519",
+      "revocation"
+    ]
+  },
+  {
+    "file": "57_secure_robot_centre_udp.py",
+    "profile": "multi",
+    "title": {
+      "vi": "Bảo mật: trung tâm – robot qua UDP có kẻ tấn công",
+      "en": "Secure link: centre and robots over UDP under attack"
+    },
+    "summary": {
+      "vi": "Bắt tay X25519 ký Ed25519 theo sổ định danh, khung ChaCha20-Poly1305; lệnh xuống, telemetry lên, robot–robot; chặn phát lại, sửa gói, chuyển hướng, MITM, mạo danh trung tâm; thu hồi lan qua kênh an toàn.",
+      "en": "Signed X25519 handshake against the ledger, ChaCha20-Poly1305 frames; commands down, telemetry up, robot to robot; replay, modification, redirection, MITM and a fake centre refused; revocation travels over the secure sessions."
+    },
+    "tags": [
+      "SecureEndpoint",
+      "UDP",
+      "ChaCha20-Poly1305"
+    ]
+  },
+  {
+    "file": "58_secure_part_bus_quadruped.py",
+    "profile": "quadruped",
+    "title": {
+      "vi": "Bảo mật: bus bộ phận của robot 4 chân ở 1 kHz",
+      "en": "Secure link: a quadruped's part bus at 1 kHz"
+    },
+    "summary": {
+      "vi": "12 bo điều khiển khớp + IMU, khoá riêng từng bộ phận, tag BLAKE2s và bộ đếm (kiểu SecOC); vòng 1 kHz bám dáng trot; chặn phát lại, tag giả, khoá IMU bị lộ; bị tấn công dồn dập thì khớp ngắt và giữ vị trí, JOIN lại để tiếp tục.",
+      "en": "12 joint boards + IMU, a key per part, BLAKE2s tags and counters (SecOC style); a 1 kHz loop tracks a trot; replay, forged tags and a stolen IMU key refused; under a flood the knee trips and holds, then rejoins."
+    },
+    "tags": [
+      "BusController",
+      "BLAKE2s",
+      "1 kHz"
+    ]
+  },
+  {
+    "file": "59_secure_hil_quadruped_stop.py",
+    "profile": "quadruped",
+    "title": {
+      "vi": "Bảo mật + HIL: Go2 bỏ qua STOP giả, dừng theo STOP có xác thực",
+      "en": "Secure link + HIL: the Go2 ignores forged STOPs, obeys the signed one"
+    },
+    "summary": {
+      "vi": "Go2 thật chạy nước kiệu bằng walk4() trên MCU; STOP bị sửa, lệnh phát lại và STOP từ phiên khác đều bị từ chối, robot vẫn đi; STOP xác thực của trung tâm chốt dừng an toàn ngay lập tức; video 3D.",
+      "en": "The real Go2 trots on walk4(); a modified STOP, a replayed command and a STOP from another session are refused and it keeps going; the centre's authenticated STOP latches the safety stop at once; 3D video."
+    },
+    "tags": [
+      "SecureChannel",
+      "HilBridge",
+      "real model"
+    ]
+  },
+  {
     "file": "60_distributed_hil.py",
     "profile": "multi",
     "title": {

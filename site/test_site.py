@@ -136,9 +136,17 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue((build.OUT / ref).is_file(), ref)
             self.assertIn("sim3d", Page(build.OUT / lang / "index.html").ids)
 
+    def test_securelink_page(self):
+        for lang in build.LANGS:
+            page = Page(build.OUT / lang / "security" / "index.html")
+            self.assertTrue({"layers", "start", "examples-secure"} <= page.ids)
+            self.assertTrue(any("releases/tag/core-v1.5.0" in url for url in page.links))
+            for number in range(56, 60):
+                self.assertTrue(any(f"/{number}_" in url for url in page.links))
+
     def test_examples_page(self):
         items = build.examples_catalog()
-        self.assertEqual(len(items), 56)
+        self.assertEqual(len(items), 60)
         for lang in build.LANGS:
             path = build.OUT / lang / "examples" / "index.html"
             page = Page(path)
@@ -146,7 +154,7 @@ class SiteTests(unittest.TestCase):
             self.assertTrue({"ex-run", "ex-how", "ex-sil", "ex-hil", "ex-catalog", "ex-featured", "ex-search", "ex-profile", "ex-count"} <= page.ids)
             for item in items:
                 self.assertIn("ex-" + item["file"][:2], page.ids)
-                self.assertIn(item["title"][lang], text)
+                self.assertIn(build.E(item["title"][lang]), text)
                 self.assertIn(f"/blob/main/examples/{item['file']}", text)
             self.assertIn("CellStopped", text)                     # bridge.py source is embedded
             self.assertIn("create_sil_guardian", text)             # sil_bridge.py source is embedded

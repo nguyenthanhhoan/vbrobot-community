@@ -1,12 +1,12 @@
 # VBrobot integration examples / Ví dụ tích hợp
 
-56 runnable, self-checking examples that integrate the **compiled VBrobot core**
+60 runnable, self-checking examples that integrate the **compiled VBrobot core**
 (`vbrobot-core`, import `vbrobot`) with the open **Community SDK**
 (`vbrobot_community`) for every robot profile, including 26- and 42-DOF full-size humanoids,
 plus 3D physics simulation with real robot models and hardware-in-the-loop (HIL) controller testing. Simulation only —
 `physical_release_allowed` is always `false`.
 
-56 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
+60 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
 **Community SDK** mã nguồn mở cho đủ 7 profile robot, gồm robot hình người 26 và 42 bậc, cùng mô phỏng vật lý 3D
 và thử nghiệm bộ điều khiển phần cứng trong vòng lặp (HIL). Chỉ dùng cho mô phỏng.
 
@@ -16,7 +16,7 @@ và thử nghiệm bộ điều khiển phần cứng trong vòng lặp (HIL). C
 python3 -m pip install ./sdk mujoco==3.3.7 pillow imageio imageio-ffmpeg vbrobot-core==1.5.0 \
   --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.0
 python3 examples/01_industrial_pick_and_place.py      # one example
-python3 -m unittest discover -s tests/examples -v      # all 56 (as CI does)
+python3 -m unittest discover -s tests/examples -v      # all 60 (as CI does)
 ```
 
 Every example prints a JSON summary and ends with `RESULT: OK`; a failed
@@ -105,6 +105,31 @@ hãng công bố) trong `models/`, nạp bằng `import_model()`; bộ điều k
 ## Catalogue / Danh mục
 
 
+### Secure link (56–59) / Giao tiếp bảo mật
+
+[`secure_bridge.py`](secure_bridge.py) uses the core module **`vbrobot.securelink`**
+(`vbrobot-core` ≥ 1.4.0, which installs `cryptography`), three layers on standard
+cryptography over the transports robots already use — no new hardware:
+
+* **identity ledger** (`TrustLedger`): a simple permissioned hash chain; each block is
+  signed by k of n authorities; robot / centre ids (`vbr1-…`, `vbc1-…`) are the hash of
+  their public key, every part gets a `vbp1-…` id; revocation is a new block;
+* **sessions** (`SecureEndpoint` → `SecureChannel`): robot ↔ robot and robot ↔ centre,
+  signed X25519 handshake checked against the ledger, ChaCha20-Poly1305 frames with replay
+  protection — over UDP, TCP, MQTT or ROS 2 / DDS payloads;
+* **part bus** (`BusController` / `BusPart`): the parts of one robot, keyed BLAKE2s tags,
+  a key per part, counters and a trip to the safe state — microseconds per frame, over
+  CAN FD, UART / RS-485, SPI or Ethernet.
+
+```bash
+python3 examples/57_secure_robot_centre_udp.py                   # centre + 3 robots, attacker on the network
+python3 examples/59_secure_hil_quadruped_stop.py                 # Go2 in 3D, forged vs signed STOP
+```
+
+Ví dụ 56–59 dùng module **`vbrobot.securelink`**: sổ định danh dạng chuỗi khối đơn giản (mỗi
+robot, trung tâm, bộ phận có định danh duy nhất), phiên mã hoá robot–robot và robot–trung tâm,
+bus bộ phận nhanh cho vòng điều khiển; mỗi ví dụ thử các kiểu tấn công và kiểm tra chúng bị chặn.
+
 ### Distributed HIL (60) / HIL đa vi xử lý
 
 Example [60](60_distributed_hil.py) uses Core 1.5.0. Configure a `RobotPartition`
@@ -180,6 +205,10 @@ một vi xử lý. Xem [hướng dẫn chi tiết](https://nguyenthanhhoan.githu
 | [53](53_hil_real_arm_pick_place.py) | `industrial-6` | HIL: the real Franka Panda picks and places a cube — HIL: Franka Panda thật gắp và đặt khối hộp |
 | [54](54_hil_real_arm_push.py) | `industrial-6` | HIL: the real UR5e pushes a box across the floor — HIL: UR5e thật đẩy hộp trên sàn |
 | [55](55_hil_real_mobile_square.py) | `mobile` | HIL: the real TIAGo drives a gyro square — HIL: TIAGo thật chạy hình vuông theo gyro |
+| [56](56_secure_identity_ledger.py) | `multi` | Secure link: identity ledger of a robot network — Bảo mật: sổ định danh robot dạng chuỗi khối |
+| [57](57_secure_robot_centre_udp.py) | `multi` | Secure link: centre and robots over UDP under attack — Bảo mật: trung tâm – robot qua UDP có kẻ tấn công |
+| [58](58_secure_part_bus_quadruped.py) | `quadruped` | Secure link: a quadruped's part bus at 1 kHz — Bảo mật: bus bộ phận của robot 4 chân ở 1 kHz |
+| [59](59_secure_hil_quadruped_stop.py) | `quadruped` | Secure link + HIL: the Go2 ignores forged STOPs, obeys the signed one — Bảo mật + HIL: Go2 bỏ qua STOP giả, dừng theo STOP có xác thực |
 | [60](60_distributed_hil.py) | `multi` | Multi-processor HIL for one or more robots — HIL đa vi xử lý cho một hoặc nhiều robot |
 
 Machine-readable catalogue: [`catalog.json`](catalog.json) (used by the website).

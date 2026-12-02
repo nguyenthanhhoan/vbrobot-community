@@ -48,7 +48,7 @@ class CatalogTests(unittest.TestCase):
     def test_catalog_matches_scripts(self):
         catalog = json.loads((EXAMPLES / "catalog.json").read_text(encoding="utf-8"))
         self.assertEqual([item["file"] for item in catalog], [p.name for p in SCRIPTS])
-        self.assertEqual(len(SCRIPTS), 56)
+        self.assertEqual(len(SCRIPTS), 60)
         for item in catalog:
             with self.subTest(item=item["file"]):
                 self.assertEqual(set(item), {"file", "profile", "title", "summary", "tags"})
@@ -62,11 +62,11 @@ class CatalogTests(unittest.TestCase):
 
     def test_examples_use_public_api_only(self):
         for script in [*SCRIPTS, EXAMPLES / "bridge.py", EXAMPLES / "sil_bridge.py", EXAMPLES / "physics_bridge.py",
-                       EXAMPLES / "view3d.py", EXAMPLES / "real_models.py"]:
+                       EXAMPLES / "view3d.py", EXAMPLES / "real_models.py", EXAMPLES / "secure_bridge.py"]:
             source = script.read_text(encoding="utf-8")
             with self.subTest(script=script.name):
                 for module in re.findall(r"^\s*(?:from|import)\s+(vbrobot[\w.]*)", source, re.M):
-                    self.assertIn(module, {"vbrobot", "vbrobot.telemetry", "vbrobot.physics",
+                    self.assertIn(module, {"vbrobot", "vbrobot.telemetry", "vbrobot.physics", "vbrobot.securelink",
                                            "vbrobot_community.capabilities", "vbrobot_community.hil",
                                            "vbrobot_community.profiles", "vbrobot_community.sandbox"})
 
@@ -80,11 +80,14 @@ class ExampleRuns(unittest.TestCase):
         phys = REQUIRE_CORE or core_has_physics()
         real = REQUIRE_CORE or core_has_real_models()
         distributed = REQUIRE_CORE or core_has_distributed()
+        secure = REQUIRE_CORE or importlib.util.find_spec("vbrobot.securelink") is not None
         with tempfile.TemporaryDirectory() as cwd:
             for script in SCRIPTS:
                 with self.subTest(example=script.name):
                     if script.name == "60_distributed_hil.py" and not distributed:
                         self.skipTest("distributed HIL needs vbrobot-core >= 1.5.0 and mujoco")
+                    if "_secure_" in script.name and not secure:
+                        self.skipTest("SecureLink needs Core 1.5.0")
                     if "_sil_" in script.name and not sil:
                         self.skipTest("SILSDK examples need vbrobot-core >= 1.1.0")
                     if "_real" in script.name and not real:
