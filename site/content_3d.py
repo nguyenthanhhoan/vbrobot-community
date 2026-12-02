@@ -6,8 +6,8 @@ INSTALL_UNIX = (f"git clone {REPO}.git && cd vbrobot-community\n"
                 "python3 -m pip install ./sdk mujoco pillow imageio imageio-ffmpeg pyserial platformio \\\n"
                 f"  vbrobot-core=={CORE_VERSION} --find-links {RELEASE}")
 INSTALL_WIN = (f"git clone {REPO}.git; cd vbrobot-community\n"
-               "py -3.12 -m venv .venv; .venv\\Scripts\\activate\n"
-               "python -m pip install ./sdk mujoco pillow imageio imageio-ffmpeg pyserial platformio "
+               "py -3.12 -m venv .venv\n"
+               ".\\.venv\\Scripts\\python.exe -m pip install ./sdk mujoco pillow imageio imageio-ffmpeg pyserial platformio "
                f"vbrobot-core=={CORE_VERSION} --find-links {RELEASE}")
 RUN_3D = ("python3 examples/47_hil_3d_quadruped_crawl.py              # -> vbrobot-3d/47_hil_3d_quadruped_crawl.mp4\n"
           "python3 examples/45_3d_humanoid_squat_wave.py --hd         # 1280x720 video\n"
