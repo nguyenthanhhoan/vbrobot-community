@@ -13,8 +13,8 @@ và thử nghiệm bộ điều khiển phần cứng trong vòng lặp (HIL). C
 ## Run / Chạy
 
 ```bash
-python3 -m pip install ./sdk mujoco==3.3.7 pillow imageio imageio-ffmpeg vbrobot-core==1.5.0 \
-  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.0
+python3 -m pip install ./sdk mujoco==3.3.7 pillow imageio imageio-ffmpeg vbrobot-core==1.5.1 \
+  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.1
 python3 examples/01_industrial_pick_and_place.py      # one example
 python3 -m unittest discover -s tests/examples -v      # all 60 (as CI does)
 ```
@@ -136,6 +136,8 @@ Example [60](60_distributed_hil.py) uses Core 1.5.0. Configure a `RobotPartition
 per robot and one `Processor` per HIL link. Motion processors own disjoint joints.
 Observation processors receive data and acknowledge the tick. A fault, deadline
 miss or central reviewer veto stops the simulated fleet.
+Core 1.5.1 adds `run()` / `report()` with per-link statistics and splits robots with
+more than 64 joints across several processors.
 
 ```bash
 python3 examples/60_distributed_hil.py

@@ -26,12 +26,12 @@ The VBrobot core ships separately as compiled binary wheels (`vbrobot-core`, imp
 Lõi VBrobot được phát hành riêng dưới dạng wheel nhị phân đã biên dịch (không kèm mã nguồn). Dùng Python 3.10–3.12 và chọn wheel đúng hệ điều hành, kiến trúc máy trong danh sách tệp phát hành.
 
 ```sh
-python3 -m pip install vbrobot-core==1.5.0 \
-  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.0
+python3 -m pip install vbrobot-core==1.5.1 \
+  --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.1
 python3 -c "import vbrobot; print(vbrobot.__version__)"
 ```
 
-Release & checksums: [core-v1.5.0](https://github.com/nguyenthanhhoan/vbrobot-community/releases/tag/core-v1.5.0) (1.5.0 adds `DistributedHil` for multiple processors across one or more simulated robots; 1.3.0 added `import_model()` — real robot models from their MuJoCo MJCF files; 1.2.0 added `vbrobot.physics` — 3D physics simulation and hardware-in-the-loop testing; 1.1.0 added `vbrobot.create_sil_guardian()` for `SILSDK`; earlier releases stay available). The core is licensed under the **VBrobot Core Binary License 1.0** (VBGroup; free to use, redistribute unmodified, no reverse engineering) — see the release asset `LICENSE-vbrobot-core.txt`. Simulation only.
+Release & checksums: [core-v1.5.1](https://github.com/nguyenthanhhoan/vbrobot-community/releases/tag/core-v1.5.1) (1.5.1 adds `run()` / `report()` with per-link statistics to distributed HIL and splits robots beyond 64 joints across processors; 1.5.0 added `DistributedHil` for multiple processors across one or more simulated robots; 1.3.0 added `import_model()` — real robot models from their MuJoCo MJCF files; 1.2.0 added `vbrobot.physics` — 3D physics simulation and hardware-in-the-loop testing; 1.1.0 added `vbrobot.create_sil_guardian()` for `SILSDK`; earlier releases stay available). The core is licensed under the **VBrobot Core Binary License 1.0** (VBGroup; free to use, redistribute unmodified, no reverse engineering) — see the release asset `LICENSE-vbrobot-core.txt`. Simulation only.
 
 ## 3D physics simulation & hardware-in-the-loop / Mô phỏng vật lý 3D & HIL
 

@@ -89,7 +89,7 @@ python examples/53_hil_real_arm_pick_place.py --udp 192.168.1.50:9870      # vbh
 
 ```bash
 pip install mujoco ./sdk
-pip install vbrobot-core==1.5.0 --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.0
+pip install vbrobot-core==1.5.1 --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.1
 
 # build the virtual MCU (optional; examples fall back to the Python client)
 cmake -S hil -B hil/build && cmake --build hil/build && ctest --test-dir hil/build
@@ -165,8 +165,11 @@ VBrobot Core 1.5.0 exposes `DistributedHil`, `RobotPartition` and `Processor` in
 `vbrobot.physics`. Configure a separate transport and local joint order for each
 MCU. An observer can read a subset of joints without owning them. All required
 replies must arrive for the same tick before the host applies commands.
+From Core 1.5.1, `run()` / `report()` give per-link statistics (commands, missed
+ticks, stale replies, round-trip times) and a robot with more than 64 joints can be
+split across several MCUs (up to 64 joints per link).
 
-Mỗi MCU nhận cấu hình khớp cục bộ qua cùng giao thức HIL. Cài wheel Core 1.5.0,
+Mỗi MCU nhận cấu hình khớp cục bộ qua cùng giao thức HIL. Cài wheel Core 1.5.1,
 sau đó chạy:
 
 ```bash

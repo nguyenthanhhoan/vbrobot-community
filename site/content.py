@@ -1,7 +1,7 @@
 """Bilingual website copy and guide content (data only, no SDK imports)."""
 
 REPO = "https://github.com/nguyenthanhhoan/vbrobot-community"
-CORE_VERSION = "1.5.0"
+CORE_VERSION = "1.5.1"
 CORE_RELEASE = f"{REPO}/releases/tag/core-v{CORE_VERSION}"
 CORE_ASSETS = f"{REPO}/releases/expanded_assets/core-v{CORE_VERSION}"
 CORE_INSTALL = f"vbrobot-core=={CORE_VERSION} --find-links {CORE_ASSETS}"
@@ -321,11 +321,11 @@ GUIDES = [
             }),
             ("p", {"vi": "Khai báo một RobotPartition cho mỗi PhysicsSim và một Processor kèm Transport riêng cho từng MCU. Mỗi khớp có đúng một chủ điều khiển. Nhóm quan sát có thể đọc khớp đã được nhóm khác điều khiển. Một robot dùng một vi xử lý có thể tiếp tục chạy HilBridge hoặc gán toàn bộ khớp cho một Processor.",
                    "en": "Create one RobotPartition for each PhysicsSim and one Processor with its own Transport per MCU. Each joint has exactly one control owner. Observer groups can read joints owned by other groups. A single-controller robot can continue using HilBridge or assign every joint to one Processor."}),
-            ("p", {"vi": "Ở mỗi tick, host lấy một mẫu mỗi robot, phát SENSOR song song, kiểm tra session và tick trên từng COMMAND rồi ghép lệnh theo cấu hình. Nhóm thiếu phản hồi, gửi FAULT, gửi lệnh sai hoặc bị não trung tâm phủ quyết sẽ chốt STOP toàn fleet mô phỏng.",
-                   "en": "At each tick the host samples each robot once, sends SENSOR concurrently, checks the session and tick of every COMMAND, then merges the values by configuration. A missing reply, FAULT, invalid command or central veto latches STOP for the simulated fleet."}),
+            ("p", {"vi": "Ở mỗi tick, host lấy một mẫu mỗi robot, phát SENSOR song song, kiểm tra session và tick trên từng COMMAND rồi ghép lệnh theo cấu hình. Nhóm thiếu phản hồi, gửi FAULT, gửi lệnh sai hoặc bị não trung tâm phủ quyết sẽ chốt STOP toàn fleet mô phỏng. Từ Core 1.5.1, run() chạy theo thời lượng và report() trả số lệnh, lỡ nhịp, gói trễ và RTT của từng liên kết; robot hơn 64 khớp được chia cho nhiều MCU (mỗi liên kết tối đa 64 khớp).",
+                   "en": "At each tick the host samples each robot once, sends SENSOR concurrently, checks the session and tick of every COMMAND, then merges the values by configuration. A missing reply, FAULT, invalid command or central veto latches STOP for the simulated fleet. From Core 1.5.1, run() runs for a duration and report() gives each link's commands, missed ticks, stale replies and round-trip times; robots with more than 64 joints are split across MCUs (up to 64 joints per link)."}),
             ("h3", {"vi": "Chạy ví dụ", "en": "Run the example"}),
-            ("p", {"vi": "Dùng Python có vbrobot-core 1.5.0 và MuJoCo 3.3.7. Mỗi MCU trong ví dụ chạy ở một tiến trình riêng. Chế độ mặc định dùng ba MCU cho một cánh tay. Hai cánh tay chạy chung sáu liên kết.",
-                   "en": "Use Python with vbrobot-core 1.5.0 and MuJoCo 3.3.7. Each MCU in the example runs in a separate process. The default uses three MCUs on one arm. Two arms share the scheduler across six links."}),
+            ("p", {"vi": "Dùng Python có vbrobot-core 1.5.1 và MuJoCo 3.3.7. Mỗi MCU trong ví dụ chạy ở một tiến trình riêng. Chế độ mặc định dùng ba MCU cho một cánh tay. Hai cánh tay chạy chung sáu liên kết.",
+                   "en": "Use Python with vbrobot-core 1.5.1 and MuJoCo 3.3.7. Each MCU in the example runs in a separate process. The default uses three MCUs on one arm. Two arms share the scheduler across six links."}),
             ("code", "bash", "python examples/60_distributed_hil.py\npython examples/60_distributed_hil.py --robots 2\npython examples/60_distributed_hil.py --mono\npython examples/60_distributed_hil.py --robots 2 --mcu-program hil/build/virtual_mcu"),
             ("warn", {"vi": "Dùng transport HIL tin cậy trong phòng lab. HIL kiểm tra lỗi khung và session. Khi đi qua mạng không tin cậy, cần tích hợp lớp xác thực riêng. Mô phỏng chưa xác nhận thời gian thực hay vận hành cơ cấu chấp hành vật lý.",
                      "en": "Use trusted HIL transports in the lab. HIL checks frame integrity and session identity. Untrusted networks need a separate authentication layer. Simulation does not establish real-time performance or approval to operate physical actuators."}),

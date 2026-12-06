@@ -1,7 +1,7 @@
 """Content of the "Secure link" page (vi / en)."""
 from content import CORE_ASSETS as RELEASE, REPO
 
-INSTALL = ("python3 -m pip install ./sdk vbrobot-core==1.5.0 \\\n"
+INSTALL = ("python3 -m pip install ./sdk vbrobot-core==1.5.1 \\\n"
            f"  --find-links {RELEASE}                  # installs cryptography too\n"
            "python3 examples/56_secure_identity_ledger.py\n"
            "python3 examples/57_secure_robot_centre_udp.py\n"
@@ -69,7 +69,7 @@ VIDEO = ("hil_secure_quadruped_stop", "59_secure_hil_quadruped_stop.py")
 T = {
     "vi": {
         "nav": "Bảo mật",
-        "kicker": "vbrobot-core 1.5.0 · vbrobot.securelink",
+        "kicker": "vbrobot-core 1.5.1 · vbrobot.securelink",
         "title": "Giao tiếp bảo mật cho robot",
         "lead": ("Robot với robot, robot với trung tâm điều khiển, và giữa các bộ phận trên cùng một robot: định danh duy nhất "
                  "không giả mạo được, xác thực từng gói, chống phát lại và chống can thiệp. Xây trên chuẩn mật mã phổ biến, chạy "
@@ -156,11 +156,11 @@ T = {
         "source": "Mã ví dụ",
         "cta_title": "Mã ví dụ mở, lõi bảo mật biên dịch",
         "cta_body": "Ví dụ 56–59 và trình trợ giúp secure_bridge.py là mã nguồn mở; phần xử lý mật mã nằm trong vbrobot-core.",
-        "cta_repo": "Xem ví dụ trên GitHub", "cta_release": "Tải vbrobot-core 1.5.0",
+        "cta_repo": "Xem ví dụ trên GitHub", "cta_release": "Tải vbrobot-core 1.5.1",
     },
     "en": {
         "nav": "Security",
-        "kicker": "vbrobot-core 1.5.0 · vbrobot.securelink",
+        "kicker": "vbrobot-core 1.5.1 · vbrobot.securelink",
         "title": "Secure communication for robots",
         "lead": ("Robot to robot, robot to control centre, and between the parts of one robot: unique identities that cannot be "
                  "forged, every packet authenticated, replay and tampering refused. Built on widely used cryptography, carried "
@@ -247,6 +247,6 @@ T = {
         "source": "Example code",
         "cta_title": "Open examples, compiled security core",
         "cta_body": "Examples 56–59 and the secure_bridge.py helper are open source; the cryptographic processing is in vbrobot-core.",
-        "cta_repo": "Examples on GitHub", "cta_release": "Download vbrobot-core 1.5.0",
+        "cta_repo": "Examples on GitHub", "cta_release": "Download vbrobot-core 1.5.1",
     },
 }

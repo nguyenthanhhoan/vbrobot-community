@@ -194,7 +194,7 @@ T = {
         "guide_title": "Bắt đầu trong 6 bước",
         "guide_body": "Từ cài đặt tới chạy bộ điều khiển của bạn trên board thật — mỗi bước có lệnh chạy được.",
         "steps": [
-            ("Cài đặt", "Python 3.10–3.12, wheel vbrobot-core 1.5.0 (biên dịch, không kèm mã nguồn), MuJoCo và công cụ build firmware."),
+            ("Cài đặt", "Python 3.10–3.12, wheel vbrobot-core 1.5.1 (biên dịch, không kèm mã nguồn), MuJoCo và công cụ build firmware."),
             ("Chạy mô phỏng 3D", "Mỗi ví dụ 44–55 tự kiểm tra kết quả vật lý và xuất video vào vbrobot-3d/; --view mở cửa sổ 3D tương tác (xoay, zoom, Ctrl + kéo chuột phải để đẩy robot)."),
             ("HIL không cần phần cứng", "Build thư viện C và MCU ảo — chính mã firmware chạy trên PC. CI dùng cách này cho mọi thay đổi."),
             ("Build & nạp firmware", "Chọn board, chọn bộ điều khiển mẫu bằng VBHIL_APP; kiểm tra board bằng detect_boards() và verify_board() (bắt tay HELLO)."),
@@ -288,7 +288,7 @@ T = {
         "guide_title": "Start in 6 steps",
         "guide_body": "From installation to your own controller on a real board — every step has commands that run.",
         "steps": [
-            ("Install", "Python 3.10–3.12, the vbrobot-core 1.5.0 wheel (compiled, no source), MuJoCo and the firmware tools."),
+            ("Install", "Python 3.10–3.12, the vbrobot-core 1.5.1 wheel (compiled, no source), MuJoCo and the firmware tools."),
             ("Run the 3D simulation", "Each example 44–55 checks its physics results and writes a video to vbrobot-3d/; --view opens the interactive 3D window (rotate, zoom, Ctrl + right-drag to push the robot)."),
             ("HIL without hardware", "Build the C library and the virtual MCU — the firmware's own code running on the PC. CI does this on every change."),
             ("Build & flash the firmware", "Pick the board and the sample controller with VBHIL_APP; check the board with detect_boards() and verify_board() (HELLO handshake)."),

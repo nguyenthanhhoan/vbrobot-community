@@ -668,7 +668,7 @@ def security(lang):
 <h3 class="sub-head">{E(ts['deploy_title'])}</h3><ul class="check-list">{deploy}</ul></div></section>
 <section class="cta-band"><div class="wrap cta-inner"><div><h2>{E(ts['cta_title'])}</h2><p>{E(ts['cta_body'])}</p></div>
 <div class="actions"><a class="btn primary" href="{REPO}/tree/main/examples">{E(ts['cta_repo'])}</a>
-<a class="btn" href="{REPO}/releases/tag/core-v1.5.0">{E(ts['cta_release'])}</a></div></div></section>"""
+<a class="btn" href="{REPO}/releases/tag/core-v1.5.1">{E(ts['cta_release'])}</a></div></div></section>"""
 
 
 def render_block(block, lang):

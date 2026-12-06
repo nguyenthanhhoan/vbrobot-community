@@ -51,8 +51,8 @@ jobs:
           ./hil/build/test_vbhil --vectors | diff - hil/c/golden_vectors.txt
       - name: Install compiled vbrobot-core (binary wheel from GitHub Releases), MuJoCo and video writers
         run: >-
-          python -m pip install mujoco==3.3.7 pillow imageio imageio-ffmpeg --only-binary=:all: vbrobot-core==1.5.0
-          --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.0
+          python -m pip install mujoco==3.3.7 pillow imageio imageio-ffmpeg --only-binary=:all: vbrobot-core==1.5.1
+          --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.1
       - name: Software OpenGL for headless 3D rendering (Linux)
         if: runner.os == 'Linux'
         run: |

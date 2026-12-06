@@ -140,7 +140,7 @@ class SiteTests(unittest.TestCase):
         for lang in build.LANGS:
             page = Page(build.OUT / lang / "security" / "index.html")
             self.assertTrue({"layers", "start", "examples-secure"} <= page.ids)
-            self.assertTrue(any("releases/tag/core-v1.5.0" in url for url in page.links))
+            self.assertTrue(any("releases/tag/core-v1.5.1" in url for url in page.links))
             for number in range(56, 60):
                 self.assertTrue(any(f"/{number}_" in url for url in page.links))
 
