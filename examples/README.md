@@ -1,12 +1,12 @@
 # VBrobot integration examples / Ví dụ tích hợp
 
-60 runnable, self-checking examples that integrate the **compiled VBrobot core**
+61 runnable, self-checking examples that integrate the **compiled VBrobot core**
 (`vbrobot-core`, import `vbrobot`) with the open **Community SDK**
 (`vbrobot_community`) for every robot profile, including 26- and 42-DOF full-size humanoids,
 plus 3D physics simulation with real robot models and hardware-in-the-loop (HIL) controller testing. Simulation only —
 `physical_release_allowed` is always `false`.
 
-60 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
+61 ví dụ chạy được, tự kiểm tra kết quả, tích hợp **lõi VBrobot đã biên dịch** với
 **Community SDK** mã nguồn mở cho đủ 7 profile robot, gồm robot hình người 26 và 42 bậc, cùng mô phỏng vật lý 3D
 và thử nghiệm bộ điều khiển phần cứng trong vòng lặp (HIL). Chỉ dùng cho mô phỏng.
 
@@ -16,7 +16,7 @@ và thử nghiệm bộ điều khiển phần cứng trong vòng lặp (HIL). C
 python3 -m pip install ./sdk mujoco==3.3.7 pillow imageio imageio-ffmpeg vbrobot-core==1.5.1 \
   --find-links https://github.com/nguyenthanhhoan/vbrobot-community/releases/expanded_assets/core-v1.5.1
 python3 examples/01_industrial_pick_and_place.py      # one example
-python3 -m unittest discover -s tests/examples -v      # all 60 (as CI does)
+python3 -m unittest discover -s tests/examples -v      # all 61 (as CI does)
 ```
 
 Every example prints a JSON summary and ends with `RESULT: OK`; a failed
@@ -101,6 +101,20 @@ python3 examples/53_hil_real_arm_pick_place.py --port /dev/ttyACM0 --board pico
 Ví dụ 50–55 dùng mô hình robot thật (lưới 3D, khối lượng, quán tính, giới hạn khớp do
 hãng công bố) trong `models/`, nạp bằng `import_model()`; bộ điều khiển mẫu chạy trên MCU
 ảo hoặc bo mạch thật.
+
+### Secure bus on a board (61) / Bus bảo mật trên board
+
+Example [61](61_secure_bus_board.py) drives a joint part through the compiled secure-bus library
+in [`hil/securebus`](../hil/securebus/README.md): the part firmware for ESP32, STM32, Arduino and
+RP2040, or the same code as `virtual_part` (built with `cmake -S hil -B hil/build`). The controller
+is `vbrobot.securelink.BusController`; replayed and forged frames are dropped, a flood trips the
+part, which holds its joint and rejoins.
+
+```bash
+python3 examples/61_secure_bus_board.py                          # virtual part
+python3 examples/61_secure_bus_board.py --provision              # key for a real board, then flash
+python3 examples/61_secure_bus_board.py --port /dev/ttyUSB0
+```
 
 ## Catalogue / Danh mục
 
@@ -212,5 +226,6 @@ một vi xử lý. Xem [hướng dẫn chi tiết](https://nguyenthanhhoan.githu
 | [58](58_secure_part_bus_quadruped.py) | `quadruped` | Secure link: a quadruped's part bus at 1 kHz — Bảo mật: bus bộ phận của robot 4 chân ở 1 kHz |
 | [59](59_secure_hil_quadruped_stop.py) | `quadruped` | Secure link + HIL: the Go2 ignores forged STOPs, obeys the signed one — Bảo mật + HIL: Go2 bỏ qua STOP giả, dừng theo STOP có xác thực |
 | [60](60_distributed_hil.py) | `multi` | Multi-processor HIL for one or more robots — HIL đa vi xử lý cho một hoặc nhiều robot |
+| [61](61_secure_bus_board.py) | `industrial-6` | Secure bus on a board: a joint driven over an authenticated serial link — Bus bảo mật trên board: điều khiển khớp qua serial có xác thực |
 
 Machine-readable catalogue: [`catalog.json`](catalog.json) (used by the website).

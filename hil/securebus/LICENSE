@@ -1,0 +1,48 @@
+VBrobot Core Binary License — Version 1.0
+
+Copyright (c) 2026 VBGroup. All rights reserved.
+
+This license applies to the compiled "vbrobot-core" binary distribution (the
+"Software"). It does not apply to the VBrobot Community SDK or community
+plugins, which are licensed separately under Apache-2.0.
+
+1. Grant. Subject to these terms, VBGroup (the "Licensor") grants you a free,
+   non-exclusive, worldwide, revocable license to install and use the Software
+   for learning, research, evaluation and the development of software that runs
+   in simulation, including commercial development of such software.
+
+2. Redistribution. You may redistribute the Software only in its original,
+   unmodified form, including this license and all notices, and free of charge.
+
+3. Restrictions. You may not, and may not permit others to:
+   (a) decompile, disassemble, reverse engineer or otherwise attempt to derive
+       the source code, algorithms or internal structure of the Software, except
+       to the extent applicable law expressly permits it despite this
+       limitation;
+   (b) modify, translate or create derivative works of the Software's binary
+       modules;
+   (c) remove or alter any license, copyright or safety notice;
+   (d) use the Software to control physical robots, machinery or any other
+       physical hardware. The Software is for simulation only.
+
+4. Ownership. The Software is licensed, not sold. The Licensor retains all
+   rights, title and interest in the Software, including all intellectual
+   property rights. No rights are granted except as expressly stated.
+
+5. Feedback. If you provide suggestions or feedback, the Licensor may use them
+   without obligation to you.
+
+6. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR
+   PURPOSE, NON-INFRINGEMENT AND SAFETY.
+
+7. Limitation of liability. TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE
+   LICENSOR SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL,
+   CONSEQUENTIAL OR PUNITIVE DAMAGES, OR ANY LOSS OF DATA, PROFITS OR BUSINESS,
+   ARISING FROM THE USE OF OR INABILITY TO USE THE SOFTWARE.
+
+8. Termination. This license terminates automatically if you breach it. On
+   termination you must stop using and delete all copies of the Software.
+
+9. Changes. The Licensor may publish new versions of this license. Each release
+   of the Software is governed by the license included with it.

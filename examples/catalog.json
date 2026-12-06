@@ -988,5 +988,22 @@
       "Processor",
       "RobotPartition"
     ]
+  },
+  {
+    "file": "61_secure_bus_board.py",
+    "profile": "industrial-6",
+    "title": {
+      "vi": "Bus bảo mật trên board: điều khiển khớp qua serial có xác thực",
+      "en": "Secure bus on a board: a joint driven over an authenticated serial link"
+    },
+    "summary": {
+      "vi": "Firmware khớp trên ESP32/STM32/Arduino/RP2040 (hoặc bộ phận ảo) dùng thư viện bus bảo mật đã biên dịch; bộ điều khiển gửi quỹ đạo sin qua khung có tag BLAKE2s; lệnh phát lại, tag giả bị bỏ, tấn công dồn dập làm bộ phận ngắt, giữ khớp rồi JOIN lại.",
+      "en": "Joint firmware on an ESP32/STM32/Arduino/RP2040 (or a virtual part) linked with the compiled secure-bus library; the controller streams a sine in BLAKE2s-tagged frames; replayed and forged commands are dropped, a flood trips the part, which holds and rejoins."
+    },
+    "tags": [
+      "BusController",
+      "libvbsb",
+      "firmware"
+    ]
   }
 ]

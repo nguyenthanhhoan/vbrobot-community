@@ -62,6 +62,7 @@ EXAMPLES = [
     ("57_secure_robot_centre_udp.py", "network"),
     ("58_secure_part_bus_quadruped.py", "bus"),
     ("59_secure_hil_quadruped_stop.py", "video"),
+    ("61_secure_bus_board.py", "board"),
 ]
 
 VIDEO = ("hil_secure_quadruped_stop", "59_secure_hil_quadruped_stop.py")
@@ -74,7 +75,7 @@ T = {
         "lead": ("Robot với robot, robot với trung tâm điều khiển, và giữa các bộ phận trên cùng một robot: định danh duy nhất "
                  "không giả mạo được, xác thực từng gói, chống phát lại và chống can thiệp. Xây trên chuẩn mật mã phổ biến, chạy "
                  "trên giao thức sẵn có, không cần phần cứng mới."),
-        "cta_how": "Cách hoạt động", "cta_try": "Chạy thử", "cta_examples": "Ví dụ 56–59",
+        "cta_how": "Cách hoạt động", "cta_try": "Chạy thử", "cta_examples": "Ví dụ 56–59, 61",
         "hero_caption": "Ví dụ 59: Go2 bỏ qua lệnh STOP giả mạo và phát lại, dừng ngay khi nhận STOP có xác thực của trung tâm.",
         "layers_title": "Ba lớp bảo vệ",
         "layers_body": "Mỗi kênh có yêu cầu riêng: mạng robot cần định danh và mã hoá, bus trong robot cần tốc độ cho vòng điều khiển.",
@@ -102,7 +103,7 @@ T = {
         "diagram_peer": "robot ↔ robot",
         "diagram_part_items": ["bo khớp 1…12", "IMU", "pin", "tay gắp"],
         "attacks_title": "Các tấn công bị chặn",
-        "attacks_body": "Mỗi dòng dưới đây được ví dụ 56–59 thử thật và kiểm tra tự động trong CI.",
+        "attacks_body": "Mỗi dòng dưới đây được ví dụ 56–59 và 61 thử thật và kiểm tra tự động trong CI.",
         "attacks_head": ("Tấn công", "Bị chặn bởi", "Lớp"),
         "attacks": [
             ("Mạo danh robot hoặc trung tâm", "Chữ ký Ed25519 trên bắt tay, khoá lấy từ sổ định danh", "Phiên"),
@@ -133,13 +134,14 @@ T = {
         "video_title": "Go2 3D: STOP giả bị bỏ qua, STOP thật được thực thi",
         "video_body": ("walk4() trên MCU ảo cho Go2 chạy nước kiệu; lúc 2,5 s kẻ tấn công gửi STOP bị sửa, phát lại lệnh cũ và STOP từ "
                        "phiên khác — robot từ chối cả ba và vẫn đi; lúc 5 s trung tâm gửi STOP có xác thực, robot dừng an toàn ngay."),
-        "examples_title": "Ví dụ 56–59",
+        "examples_title": "Ví dụ 56–59 và 61",
         "examples_body": "Mỗi ví dụ tự kiểm tra kết quả và in tóm tắt JSON; CI chạy trên Linux và macOS.",
         "examples": {
             "ledger": ("Sổ định danh", "Đăng ký trung tâm và 3 robot với từng bộ phận, lưu–nạp–đồng bộ, thu hồi; 8 kiểu tấn công vào sổ."),
             "network": ("Trung tâm – robot qua UDP", "Kẻ tấn công kiểm soát mạng: phát lại, sửa, chuyển hướng, MITM, giả trung tâm, gói giả dồn dập; thu hồi lan qua kênh an toàn."),
             "bus": ("Bus bộ phận 1 kHz", "12 bo khớp + IMU bám dáng trot; khoá IMU bị lộ, tag giả, phát lại; khớp gối ngắt, giữ vị trí rồi JOIN lại."),
             "video": ("Go2 + STOP có xác thực", "Mô hình Go2 thật trong 3D, bộ điều khiển trên vi xử lý, lệnh của trung tâm qua kênh an toàn."),
+            "board": ("Bus bảo mật trên board", "Firmware khớp trên ESP32/STM32/Arduino/RP2040 dùng thư viện C đã biên dịch (hil/securebus); phát lại, tag giả, tấn công dồn dập đều bị chặn."),
         },
         "code_title": "Dùng trong mã của bạn",
         "code_body": "API công khai của module vbrobot.securelink; mã xử lý nằm trong lõi biên dịch.",
@@ -155,7 +157,7 @@ T = {
         ],
         "source": "Mã ví dụ",
         "cta_title": "Mã ví dụ mở, lõi bảo mật biên dịch",
-        "cta_body": "Ví dụ 56–59 và trình trợ giúp secure_bridge.py là mã nguồn mở; phần xử lý mật mã nằm trong vbrobot-core.",
+        "cta_body": "Ví dụ 56–59, 61, trình trợ giúp secure_bridge.py và firmware mẫu là mã nguồn mở; thư viện C cho MCU phát hành dạng đã biên dịch; phần xử lý mật mã nằm trong vbrobot-core.",
         "cta_repo": "Xem ví dụ trên GitHub", "cta_release": "Tải vbrobot-core 1.5.1",
     },
     "en": {
@@ -165,7 +167,7 @@ T = {
         "lead": ("Robot to robot, robot to control centre, and between the parts of one robot: unique identities that cannot be "
                  "forged, every packet authenticated, replay and tampering refused. Built on widely used cryptography, carried "
                  "over the protocols you already run, no new hardware."),
-        "cta_how": "How it works", "cta_try": "Try it", "cta_examples": "Examples 56–59",
+        "cta_how": "How it works", "cta_try": "Try it", "cta_examples": "Examples 56–59, 61",
         "hero_caption": "Example 59: the Go2 ignores a forged and a replayed STOP, and halts at once on the centre's authenticated STOP.",
         "layers_title": "Three layers of protection",
         "layers_body": "Each channel has its own needs: the robot network needs identity and encryption, the bus inside a robot needs speed for the control loop.",
@@ -193,7 +195,7 @@ T = {
         "diagram_peer": "robot ↔ robot",
         "diagram_part_items": ["joint boards 1…12", "IMU", "battery", "gripper"],
         "attacks_title": "Attacks refused",
-        "attacks_body": "Every row is attempted by examples 56–59 and checked automatically in CI.",
+        "attacks_body": "Every row is attempted by examples 56–59 and 61 and checked automatically in CI.",
         "attacks_head": ("Attack", "Refused by", "Layer"),
         "attacks": [
             ("Posing as a robot or the centre", "Ed25519 signatures on the handshake, keys from the ledger", "Session"),
@@ -224,13 +226,14 @@ T = {
         "video_title": "Go2 in 3D: forged STOPs ignored, the real STOP obeyed",
         "video_body": ("walk4() on the virtual MCU trots the Go2; at 2.5 s an attacker sends a modified STOP, a replayed command and a "
                        "STOP from another session — all refused, it keeps going; at 5 s the centre's authenticated STOP halts it safely."),
-        "examples_title": "Examples 56–59",
+        "examples_title": "Examples 56–59 and 61",
         "examples_body": "Each example checks its own results and prints a JSON summary; CI runs them on Linux and macOS.",
         "examples": {
             "ledger": ("Identity ledger", "Enroll a centre and 3 robots with every part, save, reload, sync, revoke; 8 attacks on the ledger."),
             "network": ("Centre and robots over UDP", "The attacker owns the network: replay, modify, redirect, MITM, fake centre, forged floods; revocation over the secure sessions."),
             "bus": ("1 kHz part bus", "12 joint boards + IMU track a trot; leaked IMU key, forged tags, replay; the knee trips, holds and rejoins."),
             "video": ("Go2 + authenticated STOP", "The real Go2 model in 3D, its controller on a microcontroller, centre commands over a secure session."),
+            "board": ("Secure bus on a board", "Joint firmware on ESP32/STM32/Arduino/RP2040 linked with the compiled C library (hil/securebus); replay, forged tags and floods refused."),
         },
         "code_title": "Use it in your code",
         "code_body": "Public API of the vbrobot.securelink module; the processing lives in the compiled core.",
@@ -246,7 +249,7 @@ T = {
         ],
         "source": "Example code",
         "cta_title": "Open examples, compiled security core",
-        "cta_body": "Examples 56–59 and the secure_bridge.py helper are open source; the cryptographic processing is in vbrobot-core.",
+        "cta_body": "Examples 56–59, 61, the secure_bridge.py helper and the sample firmware are open source; the MCU C library ships compiled; the cryptographic processing is in vbrobot-core.",
         "cta_repo": "Examples on GitHub", "cta_release": "Download vbrobot-core 1.5.1",
     },
 }

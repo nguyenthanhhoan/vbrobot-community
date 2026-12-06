@@ -146,7 +146,7 @@ class SiteTests(unittest.TestCase):
 
     def test_examples_page(self):
         items = build.examples_catalog()
-        self.assertEqual(len(items), 60)
+        self.assertEqual(len(items), 61)
         for lang in build.LANGS:
             path = build.OUT / lang / "examples" / "index.html"
             page = Page(path)

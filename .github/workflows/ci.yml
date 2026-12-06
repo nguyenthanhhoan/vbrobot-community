@@ -60,7 +60,7 @@ jobs:
           sudo apt-get install -y -q libosmesa6
           echo "MUJOCO_GL=osmesa" >> "$GITHUB_ENV"
           echo "VBROBOT_REQUIRE_3D=1" >> "$GITHUB_ENV"     # macOS runners have no GPU: 3D output is optional there
-      - name: Run the 60 integration examples (incl. 3D physics and HIL)
+      - name: Run the 61 integration examples (incl. 3D physics and HIL)
         env:
           VBROBOT_REQUIRE_CORE: "1"
         run: python -B -m unittest discover -s tests/examples -v
@@ -128,3 +128,27 @@ jobs:
         run: |
           pio run -d hil/firmware -e ${{ matrix.env }} 2>&1 | tee build.log
           grep -q "sample controller: ${{ matrix.app }}" build.log
+
+  securebus-firmware:
+    # The secure-bus part node, linked with the compiled library (hil/securebus/lib), for every board.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [uno, megaatmega2560, esp32dev, nucleo_f446re, pico]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: platformio-${{ matrix.env }}-${{ hashFiles('hil/firmware/platformio.ini') }}
+      - run: python -m pip install platformio
+      - name: Verify the library checksums
+        run: cd hil/securebus && sha256sum -c SHA256SUMS
+      - run: pio run -d hil/securebus/examples/firmware -e ${{ matrix.env }}

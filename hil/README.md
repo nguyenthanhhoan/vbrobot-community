@@ -180,3 +180,15 @@ python3 ../examples/60_distributed_hil.py --mono
 
 Run the commands from `hil/`. For setup and deadline behaviour, see the
 [distributed HIL guide](https://nguyenthanhhoan.github.io/vbrobot-community/en/docs/#distributed-hil).
+
+## Secure bus for parts / Bus bảo mật cho bộ phận
+
+[`securebus/`](securebus/README.md) holds the compiled VBrobot secure-bus library (`libvbsb.a`
+for Arduino Uno / Mega, ESP32, STM32F4, RP2040, Linux, macOS; `vbsb.lib` for Windows) and an
+open-source joint-part firmware that uses it: authenticated frames, a key per part, fresh session
+keys at start-up and a trip to the safe state under attack — the same frames as
+`vbrobot.securelink` in the core. `cmake -S hil -B hil/build` also builds `virtual_part`;
+`python3 examples/61_secure_bus_board.py` drives it (or a flashed board with `--port`).
+
+Thư mục `securebus/` chứa thư viện bus bảo mật đã biên dịch cho các vi điều khiển và máy tính, cùng
+firmware mẫu một bộ phận khớp; ví dụ 61 điều khiển bộ phận ảo hoặc board thật qua khung có xác thực.

@@ -48,7 +48,7 @@ class CatalogTests(unittest.TestCase):
     def test_catalog_matches_scripts(self):
         catalog = json.loads((EXAMPLES / "catalog.json").read_text(encoding="utf-8"))
         self.assertEqual([item["file"] for item in catalog], [p.name for p in SCRIPTS])
-        self.assertEqual(len(SCRIPTS), 60)
+        self.assertEqual(len(SCRIPTS), 61)
         for item in catalog:
             with self.subTest(item=item["file"]):
                 self.assertEqual(set(item), {"file", "profile", "title", "summary", "tags"})
@@ -88,6 +88,9 @@ class ExampleRuns(unittest.TestCase):
                         self.skipTest("distributed HIL needs vbrobot-core >= 1.5.0 and mujoco")
                     if "_secure_" in script.name and not secure:
                         self.skipTest("SecureLink needs Core 1.5.0")
+                    if script.name == "61_secure_bus_board.py" and not (REQUIRE_CORE or any(
+                            (ROOT / "hil" / "build" / n).exists() for n in ("virtual_part", "virtual_part.exe", "Release/virtual_part.exe"))):
+                        self.skipTest("build the virtual part first: cmake -S hil -B hil/build")
                     if "_sil_" in script.name and not sil:
                         self.skipTest("SILSDK examples need vbrobot-core >= 1.1.0")
                     if "_real" in script.name and not real:
