@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Capture CI status for this commit
@@ -32,7 +32,7 @@ jobs:
           case "$status" in success|failure|pending|unknown) ;; *) status=unknown ;; esac
           echo "COMMUNITY_CI_STATUS=$status" >> "$GITHUB_ENV"
       - run: python -m unittest discover -s site -p 'test_*.py' -v
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
   deploy:
@@ -48,4 +48,4 @@ jobs:
     steps:
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
